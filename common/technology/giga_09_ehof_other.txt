@@ -68,8 +68,21 @@ tech_ehof_phase_01 = {
 	}
 
 	potential = {
+		is_nomadic = no
 		has_country_flag = has_arcane_generator
 		NOT = { has_global_flag = ehof_disabled }
+	}
+
+	#desc swap to explain why nomads use a stationary mega
+	#only for origin_incohesive. Normally skip straight to spinal EHOF
+	technology_swap = {
+		name = tech_ehof_phase_01_nomad
+		inherit_icon = yes
+		inherit_effects = yes
+
+		trigger = {
+			is_nomadic = yes
+		}
 	}
 
 	gateway = ehof
@@ -232,6 +245,44 @@ tech_ehof_phase_02 = {
 	}
 }
 
+#EHOF lambda but spinal mount for nomads
+tech_ehof_spinal = {
+	area = engineering
+	cost = @tier4cost2
+	weight = @tier4weight2
+	tier = 4
+	is_dangerous = yes
+	category = { voidcraft }
+	prerequisites = {
+		"tech_photonic_m"
+		"tech_negative_pressure"
+		"tech_sensors_3"
+		"tech_arkship_tier_3" #spinal mount needs a spinal mount slot
+	}
+
+	potential = {
+		has_country_flag = has_arcane_generator
+		NOT = { has_global_flag = ehof_disabled }
+	}
+
+	gateway = ehof
+
+	modifier = {
+		country_influence_produces_mult = 0.1
+	}
+
+	weight_modifier = {
+		modifier = { factor = 0.1	years_passed < 30 }
+		modifier = { factor = 2		years_passed > 40 }
+		modifier = { factor = 3		years_passed > 50 }
+		modifier = { factor = 4		years_passed > 60 }
+	}
+
+	ai_weight = {
+		factor = @giga_aiweight_multiplier_strong # it give da ehof
+	}
+}
+
 ###############################################
 ################### Phase 3 ###################
 ###############################################
@@ -345,7 +396,10 @@ tech_negative_e_s = {
 			factor = 0
 			NOR = {
 				has_country_flag = negative_mass_found
-				any_system_within_border = { any_system_planet = { has_resource = { type = giga_sr_negative_mass amount > 0 } } }
+				AND = {
+					any_system_within_border = { any_system_planet = { has_resource = { type = giga_sr_negative_mass amount > 0 } } }
+					is_nomadic = no #don't check if nomads have a resource within their borders
+				}
 				any_relation = {
 					AND = {
 						giga_is_standard_country_type = yes
@@ -475,9 +529,27 @@ tech_ehof_phase_03 = {
 		"tech_ssn_det"
 		"tech_hardlight_c_u"
 		"tech_nm_utilization_1"
-		"tech_mega_engineering"
+		OR = {
+			tech_mega_engineering
+			tech_arkship_construction #this is an indirect check for nomadic empires
+		}
 	}
-	potential = { check_variable = { which = ehof_phase value >= 2 } }
+	potential = {
+		OR = {
+			check_variable = { which = ehof_phase value >= 2 }
+			is_nomadic = yes
+		}
+	}
+
+	technology_swap = {
+		name = tech_ehof_phase_03_nomad
+		inherit_icon = yes
+		inherit_effects = yes
+
+		trigger = {
+			is_nomadic = yes
+		}
+	}
 
 	gateway = ehof
 
@@ -682,7 +754,22 @@ tech_ehof_phase_04 = {
 		"tech_prob_c"
 		"tech_condensed_ews"
 	}
-	potential = { check_variable = { which = ehof_phase value >= 3 } }
+	potential = {
+		OR = {
+			check_variable = { which = ehof_phase value >= 3 }
+			is_nomadic = yes
+		}
+	}
+
+	technology_swap = {
+		name = tech_ehof_phase_04_nomad
+		inherit_icon = yes
+		inherit_effects = yes
+
+		trigger = {
+			is_nomadic = yes
+		}
+	}
 
 	modifier = {
 		country_influence_produces_mult = 0.1
@@ -738,15 +825,16 @@ tech_sm_megastructure = {
 	tier = 5
 	category = { voidcraft }
 	is_rare = yes
-	ai_update_type = all
-	prerequisites = { "tech_ehof_sentient_tier_7" "tech_mega_engineering" }
+	prerequisites = {
+		"tech_ehof_sentient_tier_7"
+		"tech_mega_engineering"
+	}
 	potential = {
-		has_any_galactic_wonders_dlc = yes
 		has_galactic_wonders = yes
 	}
 
 	weight_modifier = {
-		factor = @giga_tech_weight_boost_small
+		factor = @giga_tech_weight_boost_1
 		inline_script = {
 			script = technologies/rare_technologies_weight_modifiers
 			TECHNOLOGY = tech_sm_megastructure
@@ -789,7 +877,7 @@ tech_giga_power_plant_1 = {
 
 	weight_modifier = {
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -819,7 +907,7 @@ tech_giga_power_plant_2 = {
 
 	weight_modifier = {
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -848,7 +936,7 @@ tech_giga_power_plant_3 = {
 
 	weight_modifier = {
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -871,9 +959,9 @@ tech_l_conductor = {
 	weight = @tier3weight3
 
 	weight_modifier = {
-		factor = @giga_tech_weight_boost_large
+		factor = @giga_tech_weight_boost_3
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -896,9 +984,9 @@ tech_hyperlane_p_t = {
 	weight = @tier5weight2
 
 	weight_modifier = {
-		factor = @giga_tech_weight_boost_large
+		factor = @giga_tech_weight_boost_3
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -922,9 +1010,9 @@ tech_field_e_e_t = {
 	weight = @ehof_tier7weight1
 
 	weight_modifier = {
-		factor = @giga_tech_weight_boost_large
+		factor = @giga_tech_weight_boost_3
 		modifier = {
-			factor = @giga_tech_weight_boost_small
+			factor = @giga_tech_weight_boost_1
 			has_tradition = tr_prosperity_adopt
 		}
 	}
@@ -940,7 +1028,6 @@ tech_field_e_e_t = {
 # 	cost = @tier5cost2
 # 	tier = 5
 # 	category = { field_manipulation }
-# 	ai_update_type = all
 # 	is_rare = yes
 # 	prerequisites = {
 # 		"tech_shields_4"
@@ -975,15 +1062,30 @@ tech_giga_planetary_shield_generator_2 = {
 	cost = @tier5cost2
 	tier = 5
 	category = { field_manipulation }
-	ai_update_type = all
 	is_rare = yes
 	prerequisites = {
 		#tech_giga_planetary_shield_generator_1
-		tech_planetary_shield_generator
+		OR = {
+			tech_planetary_shield_generator
+			tech_arkship_construction #this is an indirect check for nomadic empires
+		}
 		"tech_nm_utilization_2"
 		"tech_abstract_4"
 	}
 	weight = @tier5weight2
+
+	technology_swap = {
+		name = tech_giga_planetary_shield_generator_2_nomad
+		inherit_icon = yes
+		inherit_effects = no
+		trigger = {
+			is_nomadic = yes
+		}
+
+		modifier = {
+			ship_shield_hardening_add = 0.05
+		}
+	}
 
 	weight_modifier = {
 		factor = 0.5
@@ -1078,4 +1180,3 @@ tech_giga_planetary_shield_generator_2 = {
 # }
 
 # Transdimensional Overspin-Network Landscape
-

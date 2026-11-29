@@ -357,7 +357,7 @@ country_event = {
 
 # Change blacklist in embracing the worm event
 namespace = akx
-planet_event = {
+carrier_event = {
 	id = akx.10020
 	title = akx.10020.name
 	desc = akx.10020.desc
@@ -584,8 +584,6 @@ ship_event = {
 
 	is_triggered_only = yes
 
-	specimen = ancient_nanites
-
 	option = {
 		name = anomaly.6715.a
 		event_target:nanite_swarm_planet = {
@@ -624,6 +622,15 @@ ship_event = {
 		}
 		owner = {
 			end_event_chain = parvus_III_chain
+		}
+	}
+
+	after = {
+		owner = {
+			give_specimen = {
+				key = ancient_nanites
+				targets = { event_target:nanite_swarm_planet }
+			}
 		}
 	}
 }
@@ -728,7 +735,7 @@ carrier_event = {
 						owner = { has_country_flag = relentless_industrialists_situation_happened }
 					}
 				}
-				planet_event = { id = toxoids.5 days = 15 random = 180 }
+				carrier_event = { id = toxoids.5 days = 15 random = 180 }
 			}
 			else = {
 				change_pc = pc_nuked
@@ -767,6 +774,7 @@ carrier_event = {
 ########################################################################################################################
 ########################################################################################################################
 
+# nudge azilash slightly
 namespace = astral_rift
 system_event = {
 	id = astral_rift.1095
@@ -774,35 +782,45 @@ system_event = {
 	is_triggered_only = yes
 
 	immediate = {
-		no_scope = {
-			# place system position at galactic core
-			spawn_system = {
-				min_distance >= 5
-				max_distance <= 5
-				min_orientation_angle = 0
-				max_orientation_angle = 360
-				initializer = formless_system_initializer
-				hyperlane = no
-				authorize_spawn_on_galactic_core = yes
+		if = {
+			limit = {
+				exists = from
 			}
-		}
-		spawn_natural_wormhole = {
-			bypass_type = strange_wormhole
-			in_place_of = from
-			graphics_entity_name = strange_wormhole_entity
-			init_effect = {
-				link_wormholes = event_target:strange_wormhole_bypass
-				clear_global_event_target = strange_wormhole_bypass
+			no_scope = {
+				# place system position at galactic core
+				spawn_system = {
+					min_distance >= 5
+					max_distance <= 5
+					min_orientation_angle = 0
+					max_orientation_angle = 360
+					initializer = formless_system_initializer
+					hyperlane = no
+					authorize_spawn_on_galactic_core = yes
+				}
 			}
-		}
-		set_global_flag = strange_wormholes_locked
-		destroy_astral_rift = from
-		# Strange Wormhole encounter
-		fromfrom = {
-			fleet_event = {
-				id = astral_planes.45
-				days = 1
-				scopes = { from = prev }
+			spawn_natural_wormhole = {
+				bypass_type = strange_wormhole
+				in_place_of = from
+				graphics_entity_name = strange_wormhole_entity
+				init_effect = {
+					link_wormholes = event_target:strange_wormhole_bypass
+					clear_global_event_target = strange_wormhole_bypass
+				}
+			}
+			set_global_flag = strange_wormholes_locked
+			from = {
+				explorer = {
+					set_country_flag = opened_wormhole_to_formless_system
+				}
+			}
+			destroy_astral_rift = from
+			# Strange Wormhole encounter
+			fromfrom = {
+				fleet_event = {
+					id = astral_planes.45
+					days = 1
+					scopes = { from = prev }
+				}
 			}
 		}
 	}
@@ -871,7 +889,9 @@ country_event = { # To infinity and beyond the event horizon
 			can_create_paperclip_universe = yes
 			NOT = {
 				event_target:cosmo_ending_system = {
-					is_capital_system = yes
+					is_capital_or_nomadic_capital_system = {
+						NOMAD = root
+					}
 					has_star_flag = cosmogenesis_project
 				}
 			}
@@ -890,9 +910,11 @@ country_event = { # To infinity and beyond the event horizon
 					has_star_flag = terminal_egress
 					has_star_flag = guardians_horror_system
 					any_system_planet = {
-						has_planet_flag = black_hole_horror
+						has_carrier_flag = black_hole_horror
 					}
-					is_capital_system = yes
+					is_capital_or_nomadic_capital_system = {
+						NOMAD = root
+					}
 					has_star_flag = cosmogenesis_project
 				}
 			}
@@ -942,7 +964,7 @@ country_event = { # To infinity and beyond the event horizon
 				OR = {
 					has_star_flag = guardians_horror_system
 					any_system_planet = {
-						has_planet_flag = black_hole_horror
+						has_carrier_flag = black_hole_horror
 					}
 				}
 			}
@@ -954,7 +976,9 @@ country_event = { # To infinity and beyond the event horizon
 			NOT = { has_origin = origin_toxic_knights }
 			NOT = { has_country_flag = has_shroud_patron }
 			event_target:cosmo_ending_system = {
-				is_capital_system = yes
+				is_capital_or_nomadic_capital_system = {
+					NOMAD = root
+				}
 				has_star_flag = cosmogenesis_project
 			}
 		}
@@ -965,7 +989,9 @@ country_event = { # To infinity and beyond the event horizon
 			NOT = { has_origin = origin_toxic_knights }
 			has_country_flag = has_shroud_patron
 			event_target:cosmo_ending_system = {
-				is_capital_system = yes
+				is_capital_or_nomadic_capital_system = {
+					NOMAD = root
+				}
 				has_star_flag = cosmogenesis_project
 			}
 			is_robot_empire = no
@@ -977,7 +1003,9 @@ country_event = { # To infinity and beyond the event horizon
 			NOT = { has_origin = origin_toxic_knights }
 			has_country_flag = has_shroud_patron
 			event_target:cosmo_ending_system = {
-				is_capital_system = yes
+				is_capital_or_nomadic_capital_system = {
+					NOMAD = root
+				}
 				has_star_flag = cosmogenesis_project
 			}
 			is_robot_empire = yes
@@ -988,7 +1016,9 @@ country_event = { # To infinity and beyond the event horizon
 		trigger = {
 			has_origin = origin_toxic_knights
 			event_target:cosmo_ending_system = {
-				is_capital_system = yes
+				is_capital_or_nomadic_capital_system = {
+					NOMAD = root
+				}
 				has_star_flag = cosmogenesis_project
 			}
 		}
@@ -1016,7 +1046,6 @@ country_event = { # To infinity and beyond the event horizon
 		}
 		text = crisis.7516.desc.center
 	}
-
 	desc = {
 		trigger = {
 			NOT = { has_origin = origin_toxic_knights }
@@ -1042,7 +1071,6 @@ country_event = { # To infinity and beyond the event horizon
 		}
 		text = crisis.7516.desc.centerknights
 	}
-
 	desc = {
 		trigger = {
 			can_create_paperclip_universe = no
@@ -1077,9 +1105,16 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					has_origin = origin_toxic_knights
 					OR = {
-						event_target:cosmo_ending_system = { OR = { is_star_class = sc_birch is_star_class = sc_quasar } }
 						event_target:cosmo_ending_system = {
-							is_capital_system = yes
+							OR = {
+								is_star_class = sc_birch
+								is_star_class = sc_quasar
+							}
+						}
+						event_target:cosmo_ending_system = {
+							is_capital_or_nomadic_capital_system = {
+								NOMAD = root
+							}
 							has_star_flag = cosmogenesis_project
 						}
 					}
@@ -1091,6 +1126,7 @@ country_event = { # To infinity and beyond the event horizon
 			make_fallen_empire = yes
 			every_playable_country = {
 				limit = {
+					is_country_type = default
 				}
 				country_event = { id = crisis.7518 days = 5 }
 			}
@@ -1098,7 +1134,7 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					galaxy_size = tiny
 				}
-				while = { # Destroy ~10% random stars, for good measure
+				while = { #Destroy ~10% random stars, for good measure
 					count = 18
 					random_system = {
 						limit = {
@@ -1127,7 +1163,7 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					galaxy_size = small
 				}
-				while = { # Destroy ~10% random stars, for good measure
+				while = { #Destroy ~10% random stars, for good measure
 					count = 36
 					random_system = {
 						limit = {
@@ -1152,9 +1188,9 @@ country_event = { # To infinity and beyond the event horizon
 							1 = {
 								destroy_star_system = yes
 							}
-							1 = {
-								resonant_system_effect = yes
-							}
+							# 1 = { #i dunno how it works if the effect is invalid so better to nuke
+							# 	resonant_system_effect = yes
+							# }
 						}
 					}
 				}
@@ -1163,7 +1199,7 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					galaxy_size = medium
 				}
-				while = { # Destroy ~10% random stars, for good measure
+				while = { #Destroy ~10% random stars, for good measure
 					count = 52
 					random_system = {
 						limit = {
@@ -1188,9 +1224,9 @@ country_event = { # To infinity and beyond the event horizon
 							1 = {
 								destroy_star_system = yes
 							}
-							1 = {
-								resonant_system_effect = yes
-							}
+							# 1 = { #i dunno how it works if the effect is invalid so better to nuke
+							# 	resonant_system_effect = yes
+							# }
 						}
 					}
 				}
@@ -1199,7 +1235,7 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					galaxy_size = large
 				}
-				while = { # Destroy ~10% random stars, for good measure
+				while = { #Destroy ~10% random stars, for good measure
 					count = 70
 					random_system = {
 						limit = {
@@ -1217,9 +1253,9 @@ country_event = { # To infinity and beyond the event horizon
 							1 = {
 								destroy_star_system = yes
 							}
-							1 = {
-								resonant_system_effect = yes
-							}
+							# 1 = { #i dunno how it works if the effect is invalid so better to nuke
+							# 	resonant_system_effect = yes
+							# }
 						}
 					}
 				}
@@ -1228,7 +1264,7 @@ country_event = { # To infinity and beyond the event horizon
 				limit = {
 					galaxy_size = huge
 				}
-				while = { # Destroy ~10% random stars, for good measure
+				while = { #Destroy ~10% random stars, for good measure
 					count = 88
 					random_system = {
 						limit = {
@@ -1246,9 +1282,9 @@ country_event = { # To infinity and beyond the event horizon
 							1 = {
 								destroy_star_system = yes
 							}
-							1 = {
-								resonant_system_effect = yes
-							}
+							# 1 = { #i dunno how it works if the effect is invalid so better to nuke
+							# 	resonant_system_effect = yes
+							# }
 						}
 					}
 				}
@@ -1307,6 +1343,9 @@ country_event = { # To infinity and beyond the event horizon
 				}
 				random = { chance = 50 remove_planet = yes }
 			}
+			#### END ACOT STUFF
+
+
 			date_distortion = yes
 			event_target:global_event_country = {
 				country_event = { id = crisis.7519 days = 30 }
@@ -1404,7 +1443,7 @@ carrier_event = {
 
 ### Create the Unemployed
 ### Fired by cybernetics.2025 and cybernetics.2026
-planet_event = {
+carrier_event = {
 	id = cybernetics.2027
 	hide_window = yes
 
