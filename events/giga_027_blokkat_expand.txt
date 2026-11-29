@@ -4,7 +4,14 @@ namespace = giga_blokkat_join
 country_event = {
 	id = giga_blokkat_join.1000
 	title = "giga_blokkat_join.1000.name"
-	desc = "giga_blokkat_join.1000.desc"
+	desc = {
+		text = "giga_blokkat_join.1000.desc"
+		trigger = { is_gestalt = no }
+	}
+	desc = {
+		text = "giga_blokkat_join.1000.gestalt.desc"
+		trigger = { is_gestalt = yes }
+	}
 	is_triggered_only = yes
 	show_sound = event_radio_chatter
 	picture = GFX_evt_alien_propaganda
@@ -33,24 +40,49 @@ country_event = {
 			set_country_flag = giga_decided_to_join_blokkats
 			country_event = { id = giga_blokkat_join.1001 }
 		}
-		allow = {
+		allow = { #Obliterator Blokkats don't negotiate with you.
 			custom_tooltip = {
 				text = "giga_blokkat_join.1000.c.deathmode"
 				hidden_trigger = {
 					NOT = { has_global_flag = giga_blokkats_deathmode }
 				}
 			}
-		}
-		trigger = { #Only 1 player can do it.
-			NOT = { any_country = { has_country_flag = giga_decided_to_join_blokkats } }
-			NOR = {
-				has_valid_civic = civic_fanatic_purifiers
-				has_valid_civic = civic_hive_devouring_swarm
-				has_valid_civic = civic_machine_terminator
-				is_gestalt = yes
-				is_galactic_custodian = yes
-				is_galactic_emperor = yes
-				has_ascension_perk = ap_become_the_crisis
+			custom_tooltip = { #Only 1 player can do it.
+				text = "giga_blokkat_join.1000.c.maxonejoiner"
+				hidden_trigger = {
+					NOT = { any_country = { has_country_flag = giga_decided_to_join_blokkats } }
+				}
+			}
+			custom_tooltip = {
+				text = "giga_blokkat_join.1000.c.genocidal"
+				hidden_trigger = {
+					is_homicidal = no
+				}
+			}
+			custom_tooltip = {
+				text = "giga_blokkat_join.1000.c.gestalt"
+				hidden_trigger = {
+					is_gestalt = no
+				}
+			}
+			custom_tooltip = {
+				text = "giga_blokkat_join.1000.c.crisis"
+				hidden_trigger = {
+					NOR = {
+						is_player_crisis = yes
+						has_origin = origin_endbringers
+					}
+				}
+			}
+			custom_tooltip = {
+				text = "giga_blokkat_join.1000.c.protector"
+				hidden_trigger = {
+					NOR = {
+						is_galactic_custodian = yes
+						is_galactic_emperor = yes
+						has_defender_of_the_galaxy_ap = yes
+					}
+				}
 			}
 		}
 	}
@@ -275,7 +307,7 @@ country_event = {
 				is_synthetic_empire = no
 				AND = {
 					is_synthetic_empire = yes
-					owner_species = { has_trait = trait_psionic }
+					owner_species = { is_psionic_species = yes }
 				}
 			}
 		}
@@ -287,7 +319,7 @@ country_event = {
 		is_dialog_only = yes
 		trigger = { 
 			is_synthetic_empire = yes
-			NOT = { owner_species = { has_trait = trait_psionic } }
+			owner_species = { is_psionic_species = no }
 		}
 		hidden_effect = { set_country_flag = asked_blokkats_about_synth }
 	}
@@ -884,9 +916,17 @@ country_event = {
 			save_global_event_target_as = blokkat_gigarelay_system
 			set_star_flag = blokkat_gigarelay_system
 			set_star_class = sc_blokkat_stripmined
+			star = { if = { limit = { NOT = { has_planet_flag = shroud_storm_changed } } } set_planet_flag = shroud_storm_changed }
 			random_system_planet = {
 				limit = { is_star = yes }
 				change_pc = pc_giga_empty_space
+				switch = {
+					trigger = has_modifier
+					default = { }
+					dyson_swarm_1_mod = { remove_modifier = dyson_swarm_1_mod }
+					dyson_swarm_2_mod = { remove_modifier = dyson_swarm_2_mod }
+					dyson_swarm_3_mod = { remove_modifier = dyson_swarm_3_mod }
+				}
 				set_planet_flag = blokkat_gigarelay_system_star
 				save_global_event_target_as = blokkat_gigarelay_system_star
 			}
@@ -2539,8 +2579,8 @@ country_event = {
 	trigger = {
 		any_country = {
 			exists = THIS
-			is_country_type = default
-			katzen_is_genocidal = no
+			giga_is_standard_country_type = yes
+			is_homicidal = no
 			NOR = {
 				is_country = ROOT
 				is_in_federation_with = ROOT
@@ -2555,7 +2595,7 @@ country_event = {
 		every_country = {
 			limit = {
 				exists = THIS
-				is_country_type = default
+				giga_is_standard_country_type = yes
 				NOR = {
 					is_country = ROOT
 					is_in_federation_with = ROOT
@@ -2579,10 +2619,10 @@ country_event = {
 	trigger = {
 		any_country = {
 			exists = THIS
-			katzen_is_genocidal = no
+			is_homicidal = no
 			OR = {
-				is_country_type = default
-				is_country_type = katzenartig_imperium
+				giga_is_standard_country_type = yes
+				katzen_country_type = yes
 			}
 			NOT = { is_country = ROOT }
 		}
@@ -2594,7 +2634,7 @@ country_event = {
 		every_country = {
 			limit = {
 				exists = THIS
-				is_country_type = default
+				giga_is_standard_country_type = yes
 				NOT = { is_country = ROOT }
 			}
 			add_opinion_modifier = { who = ROOT modifier = opinion_protests_blokkat_plan_2 }
@@ -2602,9 +2642,7 @@ country_event = {
 		hidden_effect = {
 			if = {
 				limit = { any_country = { exists = THIS is_country_type = katzenartig_imperium } }
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
+				while = { count = 3 decrease_kaiser_opinion = yes }
 			}
 		}
 	}
@@ -2622,8 +2660,8 @@ country_event = {
 	trigger = {
 		any_country = {
 			exists = THIS
-			katzen_is_genocidal = no
-			is_country_type = default
+			is_homicidal = no
+			giga_is_standard_country_type = yes
 			NOT = { is_country = ROOT }
 		}
 	}
@@ -2638,7 +2676,7 @@ country_event = {
 		every_country = {
 			limit = {
 				exists = THIS
-				is_country_type = default
+				giga_is_standard_country_type = yes
 				NOT = { is_country = ROOT }
 			}
 			add_opinion_modifier = { who = ROOT modifier = opinion_protests_blokkat_plan_3 }
@@ -2664,10 +2702,10 @@ country_event = {
 		any_country = {
 			exists = THIS
 			OR = {
-				is_country_type = default
+				giga_is_standard_country_type = yes
 				is_country_type = katzenartig_imperium
 			}
-			katzen_is_genocidal = no
+			is_homicidal = no
 			NOT = { is_country = ROOT }
 		}
 	}
@@ -2688,17 +2726,18 @@ country_event = {
 				limit = { 
 					any_war = {
 						any_war_participant = { is_country = ROOT } 
-						NOT = { any_war_participant = { NOT = { is_country_type = default } } } } 
+						NOT = { any_war_participant = { giga_is_standard_country_type = no } }
+					}
 				}
 				every_war = { 
-					limit = { any_war_participant = { is_country = ROOT } NOT = { any_war_participant = { NOT = { is_country_type = default } } } }
+					limit = { any_war_participant = { is_country = ROOT } NOT = { any_war_participant = { giga_is_standard_country_type = no } } }
 					end_war_effect = yes
 				}
 			}
 			random_country = { #Everyone declares war
 				limit = {
-					katzen_is_genocidal = no
-					is_country_type = default
+					is_homicidal = no
+					giga_is_standard_country_type = yes
 					is_subject = no
 					NOT = { is_country = ROOT }
 				}
@@ -2711,8 +2750,8 @@ country_event = {
 			}
 			every_country = {
 				limit = {
-					katzen_is_genocidal = no
-					is_country_type = default
+					is_homicidal = no
+					giga_is_standard_country_type = yes
 					is_subject = no
 					NOR = {
 						is_country = ROOT
@@ -2723,8 +2762,8 @@ country_event = {
 			}
 			every_country = { #Everyone declares war
 				limit = {
-					katzen_is_genocidal = yes
-					is_country_type = default
+					is_homicidal = yes
+					giga_is_standard_country_type = yes
 					is_subject = no
 					NOT = { is_country = ROOT }
 				}
@@ -2736,11 +2775,7 @@ country_event = {
 			}
 			if = { #Kaiser declares war
 				limit = { any_country = { exists = THIS is_country_type = katzenartig_imperium } }
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
-				decrease_kaiser_opinion = yes
+				while = { count = 5 decrease_kaiser_opinion = yes }
 			}
 		}
 	}

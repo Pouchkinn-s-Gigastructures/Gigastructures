@@ -1,3 +1,27 @@
+giga_system_planet_count = {
+	base = 0
+
+	complex_trigger_modifier = { 	# Each planet adds 100 EC upkeep
+		trigger = num_system_planets
+		trigger_scope = owner 		
+		mode = add 					
+	}
+}
+
+giga_bulk_matter_in_planet = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = planet_size
+		mode = add
+	}
+	min = 0
+}
+
+giga_bulk_matter_in_system = {
+	base = 1 # the one it's built on
+	multiply = solar_system.giga_system_bm
+}
+
 giga_empire_size_mult = {
 	base = 0
 
@@ -115,7 +139,7 @@ giga_bonus_desired_constructors_max = {
 	# give extra max to normal and awakened empires
 	modifier = {
 		or = {
-			is_country_type = default
+			giga_is_standard_country_type = yes
 			is_country_type = awakened_fallen_empire
 		}
 		add = value:giga_bonus_desired_constructors_max_normal
@@ -166,85 +190,85 @@ giga_get_species_for_colony_habitability = {
 
 # scoring function for asteroids when building a Stellar Ring Habitat
 # determines how much a consumed asteroid contributes to the planet size calculation
-giga_orbital_asteroid_value = {
-	weight = trigger:planet_size
-	multiply = 0.4 # standard size appears to be 5, so 2 score per asteroid base
-
-	modifier = {
-		is_planet_class = pc_ice_asteroid
-		multiply = 0.8
-	}
-
-	modifier = {
-		is_planet_class = pc_crystal_asteroid
-		multiply = 1.2
-	}
-
-	add = value:giga_count_resource|resource|minerals|mult|0.5|
-	add = value:giga_count_resource|resource|energy|mult|0.25|
-	add = value:giga_count_resource|resource|alloys|mult|1.0|
-
-	# guilli's modifiers
-	modifier = {
-		has_modifier = gpm_large_asteroid
-		multiply = 1.25
-	}
-
-	modifier = {
-		has_modifier = gpm_asteroid_moon
-		multiply = 1.2
-	}
-
-	modifier = {
-		has_modifier = gpm_metal_asteroid
-		multiply = 1.5
-	}
-
-	modifier = {
-		has_modifier = gpm_dense_core
-		multiply = 1.2
-	}
-
-	modifier = {
-		has_modifier = gpm_hollow_structure
-		multiply = 0.4
-	}
-
-	modifier = {
-		has_modifier = gpm_crystallized_structure
-		multiply = 1.1
-	}
-
-	modifier = {
-		has_modifier = gpm_abandoned_mining_platforms
-		multiply = 0.6
-	}
-
-	modifier = {
-		has_modifier = gpm_spherical_asteroid
-		multiply = 1.2
-	}
-
-	modifier = {
-		has_modifier = gpm_c_type_asteroid
-		multiply = 0.75
-	}
-
-	modifier = {
-		has_modifier = gpm_s_type_asteroid
-		multiply = 1.2
-	}
-
-	modifier = {
-		has_modifier = gpm_m_type_asteroid
-		multiply = 1.5
-	}
-
-	modifier = {
-		has_modifier = gpm_v_type_asteroid
-		multiply = 0.75
-	}
-}
+# giga_orbital_asteroid_value = {
+# 	weight = trigger:planet_size
+# 	multiply = 0.4 # standard size appears to be 5, so 2 score per asteroid base
+#
+# 	modifier = {
+# 		is_planet_class = pc_ice_asteroid
+# 		multiply = 0.8
+# 	}
+#
+# 	modifier = {
+# 		is_planet_class = pc_crystal_asteroid
+# 		multiply = 1.2
+# 	}
+#
+# 	add = value:giga_count_resource|resource|minerals|mult|0.5|
+# 	add = value:giga_count_resource|resource|energy|mult|0.25|
+# 	add = value:giga_count_resource|resource|alloys|mult|1.0|
+#
+# 	# guilli's modifiers
+# 	modifier = {
+# 		has_modifier = gpm_large_asteroid
+# 		multiply = 1.25
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_asteroid_moon
+# 		multiply = 1.2
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_metal_asteroid
+# 		multiply = 1.5
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_dense_core
+# 		multiply = 1.2
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_hollow_structure
+# 		multiply = 0.4
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_crystallized_structure
+# 		multiply = 1.1
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_abandoned_mining_platforms
+# 		multiply = 0.6
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_spherical_asteroid
+# 		multiply = 1.2
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_c_type_asteroid
+# 		multiply = 0.75
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_s_type_asteroid
+# 		multiply = 1.2
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_m_type_asteroid
+# 		multiply = 1.5
+# 	}
+#
+# 	modifier = {
+# 		has_modifier = gpm_v_type_asteroid
+# 		multiply = 0.75
+# 	}
+# }
 
 # 10 + value, up to 20, after which excess is square rooted
 giga_orbital_size_calculation = {
@@ -276,8 +300,8 @@ giga_orbital_asteroid_count = {
 				is_moon = no
 				is_colony = no
 				nor = {
-					has_planet_flag = has_megastructure
-					has_planet_flag = megastructure
+					has_carrier_flag = has_megastructure
+					has_carrier_flag = megastructure
 					has_anomaly = yes
 					has_planet_flag = giga_remove_planet
 				}
@@ -354,250 +378,6 @@ giga_system_habitat_amenities_calc = {
 	add = modifier:giga_system_habitat_amenities_no_happiness_add
 }
 
-# used only in the value:toxic_attendant_growth overwrite in 01_giga_low_prio_value_overwrites.txt
-# for ease of maintenance since, well, we have a lot lmao - TTFTCUTS
-giga_toxic_attendant_growth = {
-	base = 0
-
-	# ringworlds, x4
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_rw_alloys
-		}
-		mode = add
-		mult = 4
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_rw_consumer
-		}
-		mode = add
-		mult = 4
-	}
-
-	# alderson, x6
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_alderson_industrial
-		}
-		mode = add
-		mult = 6
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_alderson_consumer
-		}
-		mode = add
-		mult = 6
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_alderson_alloys
-		}
-		mode = add
-		mult = 6
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_alderson_refineries
-		}
-		mode = add
-		mult = 6
-	}
-
-	# birch, x4
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_birch_ktisma_foundry
-		}
-		mode = add
-		mult = 4
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_birch_ktisma_factory
-		}
-		mode = add
-		mult = 4
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_birch_ktisma_refinery
-		}
-		mode = add
-		mult = 4
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_birch_ktisma_supertensiles
-		}
-		mode = add
-		mult = 4
-	}
-
-	# void birch, x32
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_birch_void_ktisma
-		}
-		mode = add
-		mult = 32
-	}
-
-	# flusio-arcology, x2
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_flusion_heavy_industry
-		}
-		mode = add
-		mult = 2
-	}
-
-	# frameworld, x1
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_foundry
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_foundry_advanced
-		}
-		mode = add
-		mult = 2
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_factory
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_factory_advanced
-		}
-		mode = add
-		mult = 2
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_refinery
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_supertensiles
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_frameworld_sentient_metal
-		}
-		mode = add
-	}
-
-	# gas giant, x1
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_gas_giant_habitat_industrial
-		}
-		mode = add
-	}
-
-	# # interstellar ring, x4
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_interstellar_industrial
-	# 	}
-	# 	mode = add
-	# 	mult = 4
-	# }
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_interstellar_alloys
-	# 	}
-	# 	mode = add
-	# 	mult = 4
-	# }
-
-	# # penrose ring, x4
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_penrose_industrial
-	# 	}
-	# 	mode = add
-	# 	mult = 4
-	# }
-
-	# general planet, x1
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_planet_alloys
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_giga_supertensiles
-		}
-		mode = add
-	}
-
-	# VR industry (hiss), x2
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_virtual_alloys
-	# 	}
-	# 	mode = add
-	# 	mult = 2
-	# }
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_virtual_strat_res
-	# 	}
-	# 	mode = add
-	# 	mult = 2
-	# }
-	# complex_trigger_modifier = {
-	# 	trigger = num_districts
-	# 	parameters = {
-	# 		type = district_virtual_consumer
-	# 	}
-	# 	mode = add
-	# 	mult = 2
-	# }
-}
-
 giga_var = {
 	base = 0
 
@@ -613,7 +393,7 @@ giga_var = {
 
 giga_per_pop_modifier = {
 	complex_trigger_modifier = {
-		trigger = checK_modifier_value
+		trigger = check_modifier_value
 		parameters = {
 			modifier = $modifier$
 		}
@@ -667,6 +447,11 @@ giga_grab_percent_pops = {
 giga_one_plus = {
 	base = 1
 	add = $val$
+}
+
+giga_one_plus_modifier = {
+    base = 1
+    add = modifier:$modifier$
 }
 
 giga_simple_mult = {
@@ -789,6 +574,7 @@ giga_solakian_willingness_inverse = {
 	multiply = solakian_willingness
 }
 
+# divided by 100
 giga_count_jobs = {
 	complex_trigger_modifier = {
 		trigger = num_assigned_jobs
@@ -796,7 +582,52 @@ giga_count_jobs = {
 			job = $JOB$
 		}
 		mode = weight
+        mult = 0.01
 	}
+
+    [[JOB2]
+        complex_trigger_modifier = {
+            trigger = num_assigned_jobs
+            parameters = {
+                job = $JOB2$
+            }
+            mode = add
+            mult = 0.01
+        }
+    ]
+
+    [[JOB3]
+        complex_trigger_modifier = {
+            trigger = num_assigned_jobs
+            parameters = {
+                job = $JOB3$
+            }
+            mode = add
+            mult = 0.01
+        }
+    ]
+
+    [[JOB4]
+        complex_trigger_modifier = {
+            trigger = num_assigned_jobs
+            parameters = {
+                job = $JOB4$
+            }
+            mode = add
+            mult = 0.01
+        }
+    ]
+
+    [[JOB5]
+        complex_trigger_modifier = {
+            trigger = num_assigned_jobs
+            parameters = {
+                job = $JOB5$
+            }
+            mode = add
+            mult = 0.01
+        }
+    ]
 }
 
 
@@ -866,12 +697,12 @@ giga_psychic_hypersiphon_summon_count = {
 
 	add = value:giga_psychic_hypersiphon_psionic_pops
 	divide = 10
+    divide = 100 # 4.0 pop numbers
 	floor = yes
 
 	add = value:giga_count_jobs|JOB|giga_shroud_conduit_worker|
 	add = value:giga_count_jobs|JOB|giga_shroud_conduit_priest|
 	add = value:giga_count_jobs|JOB|giga_shroud_conduit_drone|
-	divide = 100
 	floor = yes
 }
 
@@ -902,14 +733,6 @@ giga_midgame_period = {
 	base = 0
 	weight = trigger:years_passed
 	subtract = trigger:mid_game_years_passed
-}
-
-# virtual colony size
-giga_virtuality_concentrated_production_mult = {
-	weight = owner.value:giga_var|var|giga_virtual_colony_size|mult|0.25|
-}
-giga_virtuality_num_colonies = {
-	weight = owner.value:giga_var|var|giga_virtual_colony_size|mult|0.1|
 }
 
 # count up habitation modules for the orbital arcology ring building, maximum of 4
@@ -982,7 +805,7 @@ giga_jobs_per_district = {
 	}
 
 	modifier = {
-		uses_district_set = ring_world
+		planet_is_ring_world_equivalent = yes
 
 		weight = 10
 	}
@@ -1004,22 +827,23 @@ giga_jobs_per_district = {
 	}
 }
 
-mining_districts_value = {
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_mining
-		}
-		mode = add
-	}
-	complex_trigger_modifier = {
-		trigger = num_districts
-		parameters = {
-			type = district_mining_uncapped
-		}
-		mode = add
-	}
-}
+# This script value now exists in vanilla (05_script_values_wilderness.txt)
+# mining_districts_value = {
+# 	complex_trigger_modifier = {
+# 		trigger = num_districts
+# 		parameters = {
+# 			type = district_mining
+# 		}
+# 		mode = add
+# 	}
+# 	complex_trigger_modifier = {
+# 		trigger = num_districts
+# 		parameters = {
+# 			type = district_mining_uncapped
+# 		}
+# 		mode = add
+# 	}
+# }
 
 set_situation_progress = {
 	add = $NEW_PROGRESS$
@@ -1036,4 +860,144 @@ mining_stations_value = {
 		}
 		mode = add
 	}
+}
+
+mining_stations_value_nomads = {
+	complex_trigger_modifier = {
+		trigger = count_system_planet
+		parameters = {
+			limit = {
+				has_deposit_for = shipclass_mining_station
+			}
+		}
+		mode = add
+	}
+}
+
+count_giga_war_moon_in_fleet = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_ship
+		parameters = {
+			limit = {
+				is_ship_size = giga_war_moon
+			}
+		}
+		mode = add
+	}
+}
+
+count_giga_war_planet_in_fleet = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_ship
+		parameters = {
+			limit = {
+				is_ship_size = giga_planet_behemoth
+			}
+		}
+		mode = add
+	}
+}
+
+giga_megastructure_dismantle_refund_mult = {
+	base = 1
+	add = modifier:megastructure_dismantle_refund_mult
+}
+
+giga_fe_gamers_awake_date = {
+	base = 50
+	modifier = {
+		factor = 0.5
+		any_country = {
+			giga_is_standard_country_type = yes
+			fleet_power > 300000
+		}
+	}
+	modifier = {
+		factor = 0.5
+		any_country = {
+			is_giga_crisis_faction = yes
+			any_system_within_border = {
+				distance_to_empire = { who = root distance = 4 type = hyperlane }
+			}
+		}
+	}
+	modifier = {
+		## Awake to save themselves from an immediate threat
+		factor = 0.01
+		any_country = {
+			is_giga_crisis_faction = yes
+			any_system_within_border = {
+				distance_to_empire = { who = root distance = 1 type = hyperlane }
+			}
+		}
+	}
+}
+
+moon_host_planet_size = {
+	weight = orbit.trigger:planet_size
+	subtract = 5
+}
+
+moon_host_planet_size_5 = {
+	weight = orbit.trigger:planet_size
+	subtract = 9 #used for dumping 5 at once
+}
+
+giga_district_with_zone_count = {
+	complex_trigger_modifier = {
+		trigger = num_districts
+		parameters = {
+			type = $DISTRICT$
+		}
+		potential = {
+			has_zone = {
+				zone = $ZONE$
+			}
+		}
+		mode = add
+	}
+}
+
+giga_percent_of_capital_traders = {
+    add = modifier:job_capital_trader_add
+    mult = $PERCENT$
+}
+
+giga_total_efficiency = {
+    add = 1
+    add = modifier:pop_bonus_workforce_mult
+    add = modifier:pop_cat_$STRATUM$_bonus_workforce_mult
+    add = modifier:pop_$JOB$_bonus_workforce_mult
+}
+
+giga_pcc_multiplier = {
+    add = value:count_owned_job_workforce|JOB|$JOB$|
+}
+
+giga_total_purge_jobs = {
+    # Vanilla
+    add = value:giga_pcc_multiplier|JOB|purge|
+    add = value:giga_pcc_multiplier|JOB|purge_lithoid|
+    add = value:giga_pcc_multiplier|JOB|purge_robot|
+    add = value:giga_pcc_multiplier|JOB|purge_processing|
+    add = value:giga_pcc_multiplier|JOB|purge_processing_lithoid|
+    add = value:giga_pcc_multiplier|JOB|purge_processing_robot|
+    add = value:giga_pcc_multiplier|JOB|crisis_purge|
+    add = value:giga_pcc_multiplier|JOB|purge_labor_camps|
+    add = value:giga_pcc_multiplier|JOB|purge_matrix|
+    add = value:giga_pcc_multiplier|JOB|purge_sacrifice|
+
+    # GIGAS
+    add = value:giga_pcc_multiplier|JOB|purge_psionic_sublimation|
+}
+
+giga_total_researcher_jobs = {
+	add = value:giga_pcc_multiplier|JOB|physicist|
+	add = value:giga_pcc_multiplier|JOB|biologist|
+	add = value:giga_pcc_multiplier|JOB|engineer|
+	add = value:giga_pcc_multiplier|JOB|calculator_physicist|
+	add = value:giga_pcc_multiplier|JOB|calculator_biologist|
+	add = value:giga_pcc_multiplier|JOB|calculator_engineer|
 }

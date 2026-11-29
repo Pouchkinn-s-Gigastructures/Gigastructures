@@ -1,13 +1,5 @@
 giga_birch_district_max = {
-	base = 0
-
-	complex_trigger_modifier = {
-		trigger = check_modifier_value
-		parameters = {
-			modifier = giga_birch_district_$category$_max
-		}
-		mode = weight
-	}
+	weight = modifier:giga_birch_district_$category$_max
 
 	subtract = value:giga_var|var|giga_birch_district_$category$_built|
 	add = value:giga_var|var|giga_birch_district_$category$_$type$_queued|
@@ -24,13 +16,7 @@ giga_birch_district_max = {
 }
 
 giga_birch_district_available = {
-	complex_trigger_modifier = {
-		trigger = check_modifier_value
-		parameters = {
-			modifier = giga_birch_district_$category$_max
-		}
-		mode = weight
-	}
+	weight = modifier:giga_birch_district_$category$_max
 	subtract = value:giga_var|var|giga_birch_district_$category$_built|
 
 	min = 0
@@ -53,110 +39,99 @@ giga_birch_total_district_slots = {
 	}
 }
 
-giga_birch_insula_max = {
-	weight = value:giga_per_pop_modifier|modifier|giga_birch_district_insula_per_pop|
+# the final max number of insula slots
+giga_birch_insula_final = {
+	weight = value:giga_birch_insula_max
 	min = modifier:giga_birch_district_insula_min
 }
-
-# number of unemployment coverage jobs, should leave exactly 1 pop unemployed
-giga_birch_resident_jobs = {
-	base = 0
-
-	complex_trigger_modifier = {
-		trigger = num_assigned_jobs
-		parameters = {
-			job = giga_birch_resident
-		}
-		mode = add
-	}
-	# exclude non-worker unemployed, and any who are ineligible
-	complex_trigger_modifier = {
-		trigger = count_owned_pop_amount
-		parameters = {
-			limit = {
-				is_unemployed = yes
-				can_work_specific_job = giga_birch_resident
-			}
-		}
-		mode = add
-	}
-
+giga_birch_insula_max = {
+	weight = modifier:giga_birch_district_insula_base
+	add = value:giga_birch_insulae_from_pops
+}
+# filled insula slots
+giga_birch_district_display = {
+	weight = value:giga_var|var|giga_birch_district_$type$_built|
+}
+# free insula slots
+giga_birch_district_display_free = {
+	weight = modifier:giga_birch_district_$type$_max
+	subtract = value:giga_var|var|giga_birch_district_$type$_built|
+}
+# number of insulae we get from pops
+giga_birch_insulae_from_pops = {
+	weight = value:giga_per_pop_modifier|modifier|giga_birch_district_insula_per_pop|
+}
+# pop value at which the next insula will be given, accounting for minimum
+giga_birch_insula_from_pops_next = {
+	weight = modifier:giga_birch_district_insula_base
+	add = value:giga_birch_insulae_from_pops
+	min = modifier:giga_birch_district_insula_min
+	subtract = modifier:giga_birch_district_insula_base
+	add = 1
 	modifier = {
-		exists = owner
-		owner = {
-			is_ai = yes
-			not = { has_edict = giga_migrate_birch_world }
+		check_modifier_value = {
+			modifier = giga_birch_district_insula_per_pop
+			value > 0
 		}
-		subtract = 5 # make sure the AI has some unemployed to incentivise building
+		divide = modifier:giga_birch_district_insula_per_pop
 	}
-
-	modifier = {
-		exists = owner
-		owner = {
-			has_edict = giga_migrate_birch_world
-		}
-		add = 5 # extra open jobs for when migration is incentivised
-	}
-
-	complex_trigger_modifier = {
-		trigger = check_modifier_value
-		parameters = {
-			modifier = giga_planet_unemployment_coverage
-		}
-		mode = max
-	}
-
-	min = 0
 }
 
-giga_birch_resident_drone_jobs = {
+giga_birch_insulae_fully_built = {
 	base = 0
+	add = value:count_districts|TYPE|giga_birch_orykta|
+	add = value:count_districts|TYPE|giga_birch_ktisma|
+	add = value:count_districts|TYPE|giga_birch_physma|
+}
 
-	complex_trigger_modifier = {
-		trigger = num_assigned_jobs
-		parameters = {
-			job = giga_birch_resident_drone
-		}
-		mode = add
-	}
-	# exclude non-worker unemployed, and any who are ineligible
-	complex_trigger_modifier = {
-		trigger = count_owned_pop_amount
-		parameters = {
-			limit = {
-				is_unemployed = yes
-				can_work_specific_job = giga_birch_resident_drone
-			}
-		}
-		mode = add
-	}
-
+# sector type counts for spacing districts
+giga_birch_orykta_sector_count = {
+	[[WHO]]
+	base = 3 # energy, minerals, and refinery have no special conditions
 	modifier = {
-		exists = owner
-		owner = {
-			is_ai = yes
-			not = { has_edict = giga_migrate_birch_world }
-		}
-		subtract = 5 # make sure the AI has some unemployed to incentivise building
+		show_district_giga_birch_orykta_dark_matter = { WHO = $WHO$ }
+		add = 1
 	}
-
 	modifier = {
-		exists = owner
-		owner = {
-			has_edict = giga_migrate_birch_world
-		}
-		add = 5 # extra open jobs for when migration is incentivised
+		show_district_giga_birch_orykta_negative_mass = { WHO = $WHO$ }
+		add = 1
 	}
-
-	complex_trigger_modifier = {
-		trigger = check_modifier_value
-		parameters = {
-			modifier = giga_planet_unemployment_coverage
-		}
-		mode = max
+}
+giga_birch_ktisma_sector_count = {
+	[[WHO]]
+	base = 2 # foundry and trade have no special conditions
+	modifier = {
+		show_district_giga_birch_ktisma_factory = { WHO = $WHO$ }
+		add = 1
 	}
+	modifier = {
+		show_district_giga_birch_ktisma_supertensiles = { WHO = $WHO$ }
+		add = 1
+	}
+	modifier = {
+		show_district_giga_birch_ktisma_sentient_metal = { WHO = $WHO$ }
+		add = 1
+	}
+}
+giga_birch_physma_sector_count = {
+	[[WHO]]
+	base = 4 # no special conditions at all!
+}
 
-	min = 0
+giga_birch_sector_rows = {
+	weight = value:giga_birch_$TYPE$_sector_count|WHO|$WHO$|
+	divide = 3 # district list width
+	ceiling = yes
+}
+
+giga_birch_sector_padding_inner = {
+	weight = value:giga_birch_$TYPE$_sector_count|WHO|$WHO$|
+	modulo = 3 # district list width
+}
+giga_birch_sector_padding = {
+	base = 3
+	subtract = value:giga_birch_sector_padding_inner|TYPE|$TYPE$|WHO|$WHO$|
+	modulo = 3
 }
 
 giga_birch_bio_trophy_jobs = {
@@ -257,10 +232,7 @@ giga_birch_restoration_orykta_negative_mass = {
 giga_birch_restoration_ktisma_factory = {
 	base = 0
 
-	modifier = {
-		owner = { is_gestalt = no }
-		add = birch_districts_industrial
-	}
+	add = birch_weight_factory
 
 	modifier = {
 		has_planet_flag = birch_expedition_1_factory
@@ -279,11 +251,7 @@ giga_birch_restoration_ktisma_factory = {
 giga_birch_restoration_ktisma_foundry = {
 	base = 0
 
-	add = birch_districts_industrial
-	modifier = {
-		owner = { is_gestalt = yes }
-		add = birch_districts_industrial
-	}
+	add = birch_weight_foundry
 
 	modifier = {
 		has_planet_flag = birch_expedition_4_alloys
@@ -313,9 +281,29 @@ giga_birch_restoration_ktisma_sentient_metal = {
 giga_birch_restoration_ktisma_supertensiles = {
 	base = 0
 
+	add = birch_weight_supertensiles
+
 	modifier = {
 		has_planet_flag = birch_expedition_4_supertensiles
 		add = 8
+	}
+
+	divide = 7
+	ceiling = yes
+}
+
+giga_birch_restoration_ktisma_trade = {
+	base = 0
+
+	add = birch_weight_trade
+
+	modifier = {
+		has_planet_flag = birch_expedition_2_trade
+		add = 2
+	}
+	modifier = {
+		has_planet_flag = birch_expedition_7_trade
+		add = 4
 	}
 
 	divide = 7
@@ -327,17 +315,20 @@ giga_birch_restoration_physma_unity = {
 	# bureaucratic, temple, relay - sanctuary has its own
 	base = 0
 
+	add = birch_weight_unity
+	add = birch_districts_research # lab districts are half science, half unity
+
 	modifier = {
 		has_planet_flag = birch_expedition_2_exterminate
-		add = value:giga_var|var|birch_districts_research|mult|0.75|
+		add = 4
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_2_trade
-		add = value:giga_var|var|birch_districts_research|mult|0.75|
+		add = 4
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_7_unity
-		add = value:giga_var|var|birch_districts_research|mult|0.75|
+		add = 4
 	}
 
 	divide = 7
@@ -347,40 +338,42 @@ giga_birch_restoration_physma_unity = {
 giga_birch_restoration_physma_sanctuary = {
 	base = 0
 
+	add = birch_weight_sanctuary
+
 	modifier = {
 		has_planet_flag = birch_expedition_2_sanctuary
-		add = 50
+		add = 7
 	}
 
-	divide = 30
+	divide = 7
 	ceiling = yes
 }
 
 giga_birch_restoration_physma_laboratory = {
 	base = 0
 
-	add = birch_districts_research
+	add = birch_weight_research
 	add = birch_districts_research
 
 	modifier = {
 		has_planet_flag = birch_expedition_2_exterminate
-		add = birch_districts_research
+		add = 8
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_2_trade
-		add = value:giga_var|var|birch_districts_research|mult|0.5|
+		add = 2
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_3_engineering
-		add = value:giga_var|var|birch_districts_research|mult|0.25|
+		add = 2
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_3_physics
-		add = value:giga_var|var|birch_districts_research|mult|0.25|
+		add = 2
 	}
 	modifier = {
 		has_planet_flag = birch_expedition_7_science
-		add = value:giga_var|var|birch_districts_research|mult|0.5|
+		add = 4
 	}
 
 	divide = 7
@@ -402,25 +395,40 @@ giga_birch_restoration_physma_farming = {
 	ceiling = yes
 }
 
-giga_birch_restoration_physma_trade = {
+
+# combined situation speed for all players based off everyones approaches
+giga_core_situation_progress_mod = {
 	base = 0
-
-	modifier = {
-		owner = { is_gestalt = no }
-		has_planet_flag = birch_expedition_2_trade
-		add = 2
+	complex_trigger_modifier = {
+		trigger = count_country
+		parameters = {
+			limit = {
+				has_country_flag = giga_discover_galactic_core_situation_approach_hands_on
+			}
+		}
+		mode = add
 	}
-	modifier = {
-		owner = { is_gestalt = no }
-		has_planet_flag = birch_expedition_7_trade
-		add = value:giga_var|var|birch_districts_research|mult|0.5|
+	complex_trigger_modifier = {
+		trigger = count_country
+		parameters = {
+			limit = {
+				has_country_flag = giga_discover_galactic_core_situation_approach_delay
+			}
+		}
+		mode = subtract
 	}
-	modifier = {
-		owner = { is_gestalt = no }
-		add = birch_districts_city
+	mult = 0.5
+	complex_trigger_modifier = {
+		trigger = count_country
+		parameters = {
+			limit = {
+				OR = {
+					has_country_flag = giga_discover_galactic_core_situation_approach_hands_off
+					has_country_flag = giga_discover_galactic_core_situation_approach_hands_on
+					has_country_flag = giga_discover_galactic_core_situation_approach_delay
+				}
+			}
+		}
+		mode = divide
 	}
-
-	divide = 7
-	ceiling = yes
 }
-

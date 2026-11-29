@@ -1,16 +1,32 @@
 #################################
 ### Planet Effects ##############
 #################################
+
+clear_alderson_entity_flags = {
+	if = {
+		limit = { has_planet_flag = giga_alderson_pc_01_entity }
+		remove_planet_flag = giga_alderson_pc_01_entity
+	}
+	else_if = {
+		limit = { has_planet_flag = giga_alderson_hive_01_entity }
+		remove_planet_flag = giga_alderson_hive_01_entity
+	}
+	else_if = {
+		limit = { has_planet_flag = giga_alderson_gaia_01_entity }
+		remove_planet_flag = giga_alderson_gaia_01_entity
+	}
+	else_if = {
+		limit = { has_planet_flag = giga_alderson_machine_01_entity }
+		remove_planet_flag = giga_alderson_machine_01_entity
+	}
+	else_if = {
+		limit = { has_planet_flag = giga_alderson_ecu_01_entity }
+		remove_planet_flag = giga_alderson_ecu_01_entity
+	}
+}
+
 # Setup Katzenland
 setup_katzenland_planet = {
-	switch = {
-		trigger = has_megastructure_flag
-		giga_vat_$vat$_grow_tiyanki = {
-			add_resource = { food = 1 mult = value:giga_vat_grow_cost|VAT|$vat$|RESOURCE|food| }
-			add_resource = { energy = 1 mult = value:giga_vat_grow_cost|VAT|$vat$|RESOURCE|energy| }
-		}
-	}
-
 	add_deposit = d_arid_highlands
 	add_deposit = d_searing_desert
 	add_deposit = d_searing_desert
@@ -33,69 +49,319 @@ setup_katzenland_planet = {
 	add_deposit = d_bomb_crater
 }
 
-create_katzenland_deposits = {
-	random_list = {
-		30 = {
-			add_deposit = d_radioactive_wasteland
-			add_deposit = d_bomb_crater
-		}
-		20 = {
-			add_deposit = d_searing_desert
-			add_deposit = d_bomb_crater
-		}
-		20 = {
-			add_deposit = d_city_ruins
-			add_deposit = d_radioactive_wasteland
-		}
-		20 = {
-			add_deposit = d_ore_rich_caverns
-			add_deposit = d_tempestous_mountain
-		}
-		20 = {
-			add_deposit = d_arid_highlands
-			add_deposit = d_tempestous_mountain
-		}
-		20 = {
-			add_deposit = d_betharian_deposit
-			add_deposit = d_ore_rich_caverns
-		}
-		20 = {
-			add_deposit = d_bubbling_swamp
-			add_deposit = d_ore_rich_caverns
-		}
-		20 = {
-			add_deposit = d_dust_caverns
-			add_deposit = d_radioactive_wasteland
-		}
-		20 = {
-			add_deposit = d_crystalline_caverns
-		}
-		15 = {
-			add_deposit = d_arid_highlands
-			add_deposit = d_rich_mountain
-		}
-		10 = {
-			add_deposit = d_dust_desert
+# create_katzenland_deposits = {
+# 	random_list = {
+# 		30 = {
+# 			add_deposit = d_radioactive_wasteland
+# 			add_deposit = d_bomb_crater
+# 		}
+# 		20 = {
+# 			add_deposit = d_searing_desert
+# 			add_deposit = d_bomb_crater
+# 		}
+# 		20 = {
+# 			add_deposit = d_city_ruins
+# 			add_deposit = d_radioactive_wasteland
+# 		}
+# 		20 = {
+# 			add_deposit = d_ore_rich_caverns
+# 			add_deposit = d_tempestous_mountain
+# 		}
+# 		20 = {
+# 			add_deposit = d_arid_highlands
+# 			add_deposit = d_tempestous_mountain
+# 		}
+# 		20 = {
+# 			add_deposit = d_betharian_deposit
+# 			add_deposit = d_ore_rich_caverns
+# 		}
+# 		20 = {
+# 			add_deposit = d_bubbling_swamp
+# 			add_deposit = d_ore_rich_caverns
+# 		}
+# 		20 = {
+# 			add_deposit = d_dust_caverns
+# 			add_deposit = d_radioactive_wasteland
+# 		}
+# 		20 = {
+# 			add_deposit = d_crystalline_caverns
+# 		}
+# 		15 = {
+# 			add_deposit = d_arid_highlands
+# 			add_deposit = d_rich_mountain
+# 		}
+# 		10 = {
+# 			add_deposit = d_dust_desert
+# 		}
+# 	}
+# }
+
+create_katzenland_deposits_new = {
+	remove_modifier = "natural_beauty"
+	remove_modifier = "atmospheric_aphrodisiac"
+	remove_modifier = "atmospheric_hallucinogen"
+	remove_modifier = "lush_planet"
+	remove_modifier = "dangerous_wildlife"
+
+	export_trigger_value_to_variable = {
+		trigger = planet_size
+		variable = katzenland_district_rolls
+	}
+	change_variable = { #help make sure little planets have enough district cap since randomisation hits them harder
+		which = katzenland_district_rolls
+		value = 5
+	}
+	while = {
+		count = katzenland_district_rolls
+		random_list = {
+			30 = {
+				#nothing - adds randomisation into deposit count
+			}
+
+			#blockers
+			8 = {
+				add_deposit = d_katzenland_unsteady_ground
+				modifier = {
+					factor = 0
+					num_free_districts = {
+						type = district_city
+						value < 2
+					}
+				}
+				modifier = { #don't fill up an origin homeworld with blockers - max 1 additional blocker
+					factor = 0
+					AND = {
+						is_capital = yes
+						OR = {
+							has_deposit = d_katzenland_unsteady_ground
+							has_deposit = d_katzenland_glassflats
+							has_deposit = d_katzenland_sandblasting_winds
+							has_deposit = d_katzenland_frequent_simooms
+							has_deposit = d_katzenland_roving_dunes
+						}
+					}
+				}
+			}
+			8 = {
+				add_deposit = d_katzenland_glassflats
+				modifier = {
+					factor = 0
+					num_free_districts = {
+						type = district_city
+						value < 2
+					}
+				}
+				modifier = { #don't fill up an origin homeworld with blockers - max 1 additional blocker
+					factor = 0
+					AND = {
+						is_capital = yes
+						OR = {
+							has_deposit = d_katzenland_unsteady_ground
+							has_deposit = d_katzenland_glassflats
+							has_deposit = d_katzenland_sandblasting_winds
+							has_deposit = d_katzenland_frequent_simooms
+							has_deposit = d_katzenland_roving_dunes
+						}
+					}
+				}
+			}
+			8 = {
+				add_deposit = d_katzenland_sandblasting_winds
+				modifier = {
+					factor = 0
+					num_free_districts = {
+						type = district_city
+						value < 2
+					}
+				}
+				modifier = { #don't fill up an origin homeworld with blockers - max 1 additional blocker
+					factor = 0
+					AND = {
+						is_capital = yes
+						OR = {
+							has_deposit = d_katzenland_unsteady_ground
+							has_deposit = d_katzenland_glassflats
+							has_deposit = d_katzenland_sandblasting_winds
+							has_deposit = d_katzenland_frequent_simooms
+							has_deposit = d_katzenland_roving_dunes
+						}
+					}
+				}
+			}
+			8 = {
+				add_deposit = d_katzenland_frequent_simooms
+				modifier = {
+					factor = 0
+					num_free_districts = {
+						type = district_city
+						value < 2
+					}
+				}
+				modifier = { #don't fill up an origin homeworld with blockers - max 1 additional blocker
+					factor = 0
+					AND = {
+						is_capital = yes
+						OR = {
+							has_deposit = d_katzenland_unsteady_ground
+							has_deposit = d_katzenland_glassflats
+							has_deposit = d_katzenland_sandblasting_winds
+							has_deposit = d_katzenland_frequent_simooms
+							has_deposit = d_katzenland_roving_dunes
+						}
+					}
+				}
+			}
+			8 = {
+				add_deposit = d_katzenland_roving_dunes
+				modifier = {
+					factor = 0
+					num_free_districts = {
+						type = district_city
+						value < 2
+					}
+				}
+				modifier = { #don't fill up an origin homeworld with blockers - max 1 additional blocker
+					factor = 0
+					AND = {
+						is_capital = yes
+						OR = {
+							has_deposit = d_katzenland_unsteady_ground
+							has_deposit = d_katzenland_glassflats
+							has_deposit = d_katzenland_sandblasting_winds
+							has_deposit = d_katzenland_frequent_simooms
+							has_deposit = d_katzenland_roving_dunes
+						}
+					}
+				}
+			}
+
+			#energy district cap is most common
+			16 = {
+				add_deposit = d_katzenland_orographic_currents
+			}
+			16 = {
+				add_deposit = d_katzenland_fissile_formations
+			}
+			16 = {
+				add_deposit = d_katzenland_thermoconductive_bedrock
+			}
+
+			#mining districts, slightly rarer
+			12 = {
+				add_deposit = d_katzenland_metamorphosed_debris
+			}
+			12 = {
+				add_deposit = d_katzenland_stripped_topsoil
+			}
+			12 = {
+				add_deposit = d_katzenland_metallic_heaps
+			}
+
+			#food? In an irradiated desert?
+			4 = {
+				add_deposit = d_katzenland_radiothermal_bore
+			}
+			4 = {
+				add_deposit = d_katzenland_subterranean_grotto
+			}
+			4 = {
+				add_deposit = d_katzenland_salt_lake
+			}
 		}
 	}
+
+	#If it's a homeworld (origin), guarantee sufficient food
+	#Let's say their ancestors have explored planetary resources better
+	if = {
+		limit = {
+			is_capital = yes
+		}
+		# while = {
+		# 	limit = {
+		# 		num_free_districts = {
+		# 			type = district_farming
+		# 			value > 4
+		# 		}
+		# 	}
+		random_list = {
+			1 = {
+				add_deposit = d_katzenland_radiothermal_bore
+			}
+			1 = {
+				add_deposit = d_katzenland_subterranean_grotto
+			}
+			1 = {
+				add_deposit = d_katzenland_salt_lake
+			}
+		}
+		# }
+	}
+
+	#if it's a random/new world, roll special deposits
+	else_if = {
+		limit = {
+			is_capital = no
+		}
+		while = {
+			count = 3
+			random_list = {
+				2 = { #motes are more common on dry worlds
+					add_deposit = d_dust_caverns
+				}
+				2 = {
+					add_deposit = d_dust_desert
+				}
+				1 = {
+					add_deposit = d_bubbling_swamp
+				}
+				1 = {
+					add_deposit = d_fuming_bog
+				}
+				1 = {
+					add_deposit = d_crystalline_caverns
+				}
+				1 = {
+					add_deposit = d_crystalline_caverns
+				}
+				4 = {
+				}
+			}
+		}
+	}
+	clear_variable = katzenland_district_rolls
 }
 
-katzenland_clear_districts = {
-	while = {
-		count = 30
-		remove_district = district_generator
-	}
-	while = {
-		count = 30
-		remove_district = district_mining
-	}
-	while = {
-		count = 30
-		remove_district = district_city
-	}
-	while = {
-		count = 30
-		remove_district = district_farming
+katzenland_found_truth_effects = {
+	owner = {
+		if = {
+			limit = { is_reanimator = yes } #Meopa
+			country_event = { id = giga_katzenland.010 days = 90 random = 30 }
+		}
+		set_country_flag = found_katzenland_katzens_nuked
+		small_artifact_reward = yes
+		if = {
+			limit = {
+				NOT = {
+					has_technology = giga_tech_terraform_barren
+					has_global_flag = terraform_barren_disabled
+				}
+			}
+			add_research_option = giga_tech_terraform_barren
+			add_tech_progress = {
+				tech = giga_tech_terraform_barren
+				progress = 0.25
+			}
+		}
+		add_modifier = {
+			modifier = katzenland_terraform_knowledge
+			days = -1
+		}
+		add_monthly_resource_mult = {
+			resource = society_research
+			value = @tier5researchreward
+			min = @tier5researchmin
+			max = @tier5researchmax
+		}
 	}
 }
 
@@ -103,13 +369,13 @@ katzenland_clear_districts = {
 # so here's a little effect to shorten stuff - TTFTCUTS
 giga_remove_planet = {
 	set_planet_flag = giga_remove_planet
-	if = { 
+	if = {
 		limit = { is_colony = yes }
 		every_owned_pop_group = { kill_all_pop = yes }
 		destroy_colony = yes
 
-		set_planet_flag = has_megastructure
-		set_planet_flag = megastructure
+		set_carrier_flag = has_megastructure
+		set_carrier_flag = megastructure
 
 		change_pc = pc_giga_empty_space_asteroid
 
@@ -147,182 +413,6 @@ giga_remove_planet = {
 				}
 				remove_fleet_flag = giga_remove_planet
 			}
-		}
-	}
-}
-
-#################################
-### Create Ship Effects #########
-#################################
-giga_moon_cold_barren = {	create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Cold Barren Attack Moon" design = "Cold Barren Planetoid"	effect = { set_ship_flag = giga_moon_cold_barren } } } } }
-giga_moon_frozen = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Frozen Attack Moon"		design = "Frozen Planetoid"			effect = { set_ship_flag = giga_moon_frozen } } } } }
-giga_moon_barren = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Barren Attack Moon"		design = "Barren Planetoid"			effect = { set_ship_flag = giga_moon_barren } } } } }
-giga_moon_molten = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Molten Attack Moon"		design = "Molten Planetoid"			effect = { set_ship_flag = giga_moon_molten } } } } }
-giga_moon_disco = {			create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Party Attack Moon"		design = "Disco Planetoid"			effect = { set_ship_flag = giga_moon_disco } } } } }
-giga_moon_luna = {			create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Luna"					design = "Luna"						effect = { set_ship_flag = giga_moon_luna } } } } }
-
-giga_war_moon = {
-	create_fleet = { 
-		name = "Attack Moon" 
-		settings = { spawn_debris = no } 
-		effect = { 
-			set_owner = prev 
-			create_ship = { 
-				name = "Attack Moon" 
-				random_existing_design = giga_massive_planet
-				effect = { 
-					set_ship_flag = random 
-					[[ship_name]
-						set_name = {
-							key = $ship_name$
-							]
-							[[ship_name_variables]
-							variable_string = $ship_name_variables$
-							]
-							[[ship_name]
-						}
-					]
-				} 
-			}
-			set_formation_scale = 5
-
-			[[fleet_name]
-				set_name = {
-					key = $fleet_name$
-					]
-					[[fleet_name_variables]
-					variable_string = $fleet_name_variables$
-					]
-					[[fleet_name]
-				}
-			]
-		}
-	} 
-}
-
-giga_planet_craft = {
-	create_fleet = {
-		name = "Behemoth Planetcraft"
-		settings = {
-			spawn_debris = no
-			can_change_composition = no #yes
-			#is_boss = no
-		}
-		effect = {
-			set_owner = prev
-			create_ship = {
-				name = "Behemoth Planetcraft"
-				graphical_culture = root.from
-				random_existing_design = giga_planet_behemoth
-				effect = { 
-					set_ship_flag = giga_planet 
-
-					[[ship_name]
-						set_name = {
-							key = $ship_name$
-							]
-							[[ship_name_variables]
-							variable_string = $ship_name_variables$
-							]
-							[[ship_name]
-						}
-					]
-				}
-			}
-			set_formation_scale = 10
-
-			[[fleet_name]
-				set_name = {
-					key = $fleet_name$
-					]
-					[[fleet_name_variables]
-					variable_string = $fleet_name_variables$
-					]
-					[[fleet_name]
-				}
-			]
-		}
-	}
-}
-
-giga_system_craft = {
-	create_fleet = {
-		name = "The Stellar Systemcraft"
-		settings = {
-			spawn_debris = no
-			can_change_composition = no #yes
-			is_boss = no
-		}
-		effect = {
-			set_owner = prev
-			create_ship = {
-				name = "The Stellar Systemcraft"
-				graphical_culture = root.from
-				random_existing_design = giga_systemcraft
-				effect = {
-
-					[[ship_name]
-						set_name = {
-							key = $ship_name$
-							]
-							[[ship_name_variables]
-							variable_string = $ship_name_variables$
-							]
-							[[ship_name]
-						}
-					]
-				}
-			}
-			set_formation_scale = 20
-
-			[[fleet_name]
-				set_name = {
-					key = $fleet_name$
-					]
-					[[fleet_name_variables]
-					variable_string = $fleet_name_variables$
-					]
-					[[fleet_name]
-				}
-			]
-		}
-	}
-}
-
-giga_war_moon_debris_mega = {
-	random_system = {
-		limit = {
-			NOR = {
-				has_star_flag = empire_cluster
-				has_star_flag = war_moon_planet_here
-			}
-		}
-		set_star_flag = war_moon_planet_here
-		random_list = {
-			1 = { spawn_megastructure = { type = war_moon_debris_cold_barren	random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-			1 = { spawn_megastructure = { type = war_moon_debris_barren			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-			1 = { spawn_megastructure = { type = war_moon_debris_molten			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-			1 = { spawn_megastructure = { type = war_moon_debris_luna			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-			1 = { spawn_megastructure = { type = war_moon_debris_disco			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-			1 = { spawn_megastructure = { type = war_moon_debris_frozen			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
-		}
-	}
-}
-
-giga_war_planet_debris_mega = {
-	random_system = {
-		limit = {
-			NOR = {
-				has_star_flag = empire_cluster
-				has_star_flag = war_moon_planet_here
-			}
-		}
-		set_star_flag = war_moon_planet_here
-		spawn_megastructure = {
-			type = war_planet_debris
-			random_pos = yes
-			orbit_angle = 360
-			orbit_distance = 200
 		}
 	}
 }
@@ -1156,7 +1246,7 @@ giga_dominate = {
 		limit = {
 			NOR = {
 				any_system_planet = {
-					has_planet_flag = gigaflusion
+					has_carrier_flag = gigaflusion
 					NOT = { has_planet_flag = katown_psi_shield_down }
 					NOR = {
 						has_planet_flag = nonkatzen_unification
@@ -1169,7 +1259,7 @@ giga_dominate = {
 					}
 					owner = {
 						OR = {
-							is_country_type = katzenartig_imperium
+							katzen_country_type = yes
 							is_country_type = primitive
 						}
 					}
@@ -1205,7 +1295,7 @@ giga_dominate = {
 	else_if = {
 		limit = {
 			any_system_planet = {
-				has_planet_flag = gigaflusion
+				has_carrier_flag = gigaflusion
 				NOT = { has_planet_flag = nonkatzen_unification }
 				OR = {
 					owner = { is_country_type = primitive }
@@ -1264,7 +1354,7 @@ giga_imprison = {
 	save_event_target_as = giga_planet_illuminated
 	if = {
 		limit = {
-			has_planet_flag = gigaflusion
+			has_carrier_flag = gigaflusion
 			NOT = { has_planet_flag = katown_psi_shield_down }
 			NOR = {
 				has_planet_flag = nonkatzen_unification
@@ -1374,27 +1464,9 @@ giga_imprison = {
 	#	}
 	#	else_if = {
 	#		limit = {
-	#			is_planet_class = pc_giga_penrose_habitable
-	#		}
-	#		change_pc = pc_giga_penrose_shrouded_habitable
-	#		every_owned_pop_group = { kill_single_pop = yes }
-	#		save_event_target_as = giga_planet_illuminated
-	#		root = { country_event = { id = giga_psychic_beacon.006 days = 2 } }
-	#	}
-	#	else_if = {
-	#		limit = {
 	#			is_planet_class = pc_equatorial_shipyard
 	#		}
 	#		change_pc = pc_shrouded_equatorial_shipyard
-	#		every_owned_pop_group = { kill_single_pop = yes }
-	#		save_event_target_as = giga_planet_illuminated
-	#		root = { country_event = { id = giga_psychic_beacon.006 days = 2 } }
-	#	}
-	#	else_if = {
-	#		limit = {
-	#			is_planet_class = pc_interstellar_ringworld_habitable
-	#		}
-	#		change_pc = pc_interstellar_shrouded_ringworld_habitable
 	#		every_owned_pop_group = { kill_single_pop = yes }
 	#		save_event_target_as = giga_planet_illuminated
 	#		root = { country_event = { id = giga_psychic_beacon.006 days = 2 } }
@@ -1487,23 +1559,9 @@ giga_shroud_planet = {
 		}
 		else_if = {
 			limit = {
-				is_planet_class = pc_giga_penrose_habitable
-			}
-			change_pc = pc_giga_penrose_shrouded_habitable
-			every_owned_pop_group = { kill_all_pop = yes }
-		}
-		else_if = {
-			limit = {
 				is_planet_class = pc_equatorial_shipyard
 			}
 			change_pc = pc_shrouded_equatorial_shipyard
-			every_owned_pop_group = { kill_all_pop = yes }
-		}
-		else_if = {
-			limit = {
-				is_planet_class = pc_interstellar_ringworld_habitable
-			}
-			change_pc = pc_interstellar_shrouded_ringworld_habitable
 			every_owned_pop_group = { kill_all_pop = yes }
 		}
 		else = {
@@ -1532,7 +1590,7 @@ giga_conjure = {
 	save_event_target_as = giga_planet_illuminated
 	if = { #Kaiser captures them
 		limit = {
-			has_planet_flag = gigaflusion
+			has_carrier_flag = gigaflusion
 			NOT = { has_planet_flag = katown_psi_shield_down }
 			NOR = {
 				has_planet_flag = nonkatzen_unification
@@ -1822,7 +1880,7 @@ giga_reset_ai_start = {
 			}
 		}	
 		solar_system = {
-			if ={
+			if = {
 				limit = {
 					star = {
 						OR = {
@@ -2097,12 +2155,14 @@ giga_reroll_lifeless_resources = {
 			20 = {
 				add_deposit = d_underwater_vent			# Energy
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				modifier = { factor = 0 is_planet_class = pc_ll_foggy }
 				modifier = { factor = giga_lifeless_energy always = yes }
 			}
 			20 = {
 				add_deposit = d_tempestous_mountain		# Energy
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				modifier = { factor = giga_lifeless_energy always = yes }
 			}
 			10 = { 
@@ -2128,20 +2188,24 @@ giga_reroll_lifeless_resources = {
 			10 = {
 				add_deposit = d_submerged_ore_veins		# Minerals
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				modifier = { factor = giga_lifeless_minerals always = yes }
 			}
 			5 = {
 				add_deposit = d_forgiving_tundra		# Food
 				#modifier = { factor = 0 is_planet_class = pc_ll_temperate }
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 			}
 			5 = {
 				add_deposit = d_black_soil				# Food
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				#modifier = { factor = 0 is_planet_class = pc_ll_foggy }
 				#modifier = { factor = 0 is_planet_class = pc_ll_temperate }
 			}
 			5 = {
 				add_deposit = d_nutritious_mudland		# Food
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				#modifier = { factor = 0 is_planet_class = pc_ll_foggy }
 				#modifier = { factor = 0 is_planet_class = pc_ll_torrid }
 			}
@@ -2161,6 +2225,7 @@ giga_reroll_lifeless_resources = {
 			2 = {
 				modifier = { factor = 0 is_planet_class = pc_ll_temperate }
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				
 				random_list = {
 					1 = { add_deposit = d_bubbling_swamp }
@@ -2170,6 +2235,7 @@ giga_reroll_lifeless_resources = {
 			2 = {
 				modifier = { factor = 0 is_planet_class = pc_ll_foggy }
 				modifier = { factor = 0 is_planet_class = pc_ll_torrid }
+				modifier = { factor = 0 is_planet_class = pc_volcanic  }
 				
 				random_list = {
 					1 = { add_deposit = d_crystalline_caverns }
@@ -2185,6 +2251,45 @@ giga_reroll_lifeless_resources = {
 			2 = {
 				add_deposit = d_betharian_deposit
 				modifier = { factor = giga_lifeless_energy always = yes }
+			}
+		}
+	}
+
+	if = {
+		limit = { is_planet_class = pc_volcanic }
+		if = {
+			limit = {
+				count_deposits = { category = deposit_cat_minerals count < 6 }
+			}
+			while = {
+				limit = {
+					count_deposits = { category = deposit_cat_minerals count < 6 }
+				}
+				random_list = {
+					5 = { add_deposit = d_volcanic_rich_mountain }
+					5 = { add_deposit = d_volcanic_ore_caverns }
+					5 = { add_deposit = d_volcanic_mineral_fields }
+					5 = { add_deposit = d_volcanic_mineral_layers }
+					1 = { add_deposit = d_volcanic_lava_river }
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				count_deposits = { category = deposit_cat_misc count < 4 }
+			}
+			while = {
+				limit = {
+					count_deposits = { category = deposit_cat_misc count < 4 }
+				}
+				random_list = {
+					1 = { add_deposit = d_volcanic_stable_plateaus }
+					1 = { add_deposit = d_volcanic_tranquil_flatlands }
+					1 = { add_deposit = d_volcanic_intraplate }
+					1 = { add_deposit = d_volcanic_basalt_plains }
+					1 = { add_deposit = d_volcanic_dried_lavariver }
+				}
 			}
 		}
 	}
@@ -2470,6 +2575,71 @@ giga_reroll_lifeless = {
 	clear_variable = giga_lifeless_supertensiles
 }
 
+# add natural blockers for environmentalists upon lifeless terraforming actions
+giga_create_environmentalist_blockers = {
+	set_variable = {
+		which = giga_environmentalist_blocker_rolls
+		value = trigger:planet_size
+	}
+	multiply_variable = {
+		which = giga_environmentalist_blocker_rolls
+		value = 0.25
+	}
+	ceiling_variable = giga_environmentalist_blocker_rolls
+	while = {
+		count = giga_environmentalist_blocker_rolls
+		add_random_natural_blocker = yes
+	}
+
+	#replace non-lifeless deposits with lifeless ones :(
+	#overall less society+food, more energy+minerals from rangers
+	if = {
+		limit = {
+			giga_is_lifeless = yes
+		}
+		while = {
+			limit = {
+				any_deposit = {
+					OR = {
+						is_deposit_type = d_dangerous_wildlife_blocker
+						is_deposit_type = d_dense_jungle
+						is_deposit_type = d_toxic_kelp
+						is_deposit_type = d_noxious_swamp
+					}
+				}
+			}
+			random_deposit = {
+				limit = {
+					OR = {
+						is_deposit_type = d_dangerous_wildlife_blocker
+						is_deposit_type = d_dense_jungle
+						is_deposit_type = d_toxic_kelp
+						is_deposit_type = d_noxious_swamp
+					}
+				}
+				remove_deposit = yes
+			}
+			random_list = {
+				1 = {
+					add_deposit = d_mountain_range
+				}
+				1 = {
+					add_deposit = d_active_volcano
+				}
+				1 = {
+					add_deposit = d_deep_sinkhole
+				}
+				1 = {
+					add_deposit = d_quicksand_basin
+				}
+				1 = {
+					add_deposit = d_massive_glacier
+				}
+			}
+		}
+	}
+}
+
 giga_calculate_allowed_habitats = {
 	set_variable = { which = allowed_habitats value = 3 } # +3 as default
 	set_variable = { which = calc_var_systems value = giga_owned_systems }
@@ -2529,7 +2699,7 @@ giga_calculate_allowed_habitats = {
 
 	# Add extra allowed habitats for voidborn and void dwellers
 	if = {
-		limit = { has_origin = origin_void_dwellers }
+		limit = { has_void_dweller_origin = yes }
 		multiply_variable = { which = allowed_habitats value = 1.5 }
 	}
 	if = {
@@ -2583,6 +2753,7 @@ giga_drive_yard_calculate_max_ship_count = {
 		which = giga_nexus_ship_count_max
 		value = giga_defense_nexus_storage_count
 	}
+	divide_variable = { which = giga_nexus_ship_count_max value = 5 }
 	ceiling_variable = giga_nexus_ship_count_max
 	if = {
 		limit = {
@@ -2642,6 +2813,7 @@ giga_drive_yard_calculate_monthly_ship_count = {
 			value = 1.50
 		}
 	}
+	divide_variable = { which = giga_nexus_ship_count_monthly value = 5 }
 	ceiling_variable = giga_nexus_ship_count_monthly
 	if = {
 		limit = {
@@ -2691,41 +2863,296 @@ apply_giga_bulwark_trad_build_speed = {
 	}
 }
 
+# this isnt smart enough to understand if you have two of the same zone
+# it also overshoots archive because there isnt an archive zone in the alderson
 giga_alderson_repair_effect = {
-	# if = {
-	# 	limit = {
-	# 		num_districts = {
-	# 			type = $pre_repair_district$
-	# 			value > 0
-	# 		}
-	# 	}
-	# }
-	export_trigger_value_to_variable = { 
-		trigger = num_districts 
-		parameters = { type = $pre_repair_district$ }
-		variable = $var_name$
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = $var_name$
-				value < 6
-			}
-		}
-		set_variable = {
-			which = $var_name$
-			value = 1
-		}
-	}
-	else = {
-		divide_variable = { which = $var_name$ value = 6 }
-		floor_variable = $var_name$
-	}
+    # count the number of urban districts
+    if = {
+        limit = {
+            num_districts = {
+                type = district_city
+                value > 0
+            }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_districts
+            parameters = { type = district_city }
+            variable = gigas_temp_alderson_counter
+        }
+    }
+    if = {
+        limit = {
+            num_districts = {
+                type = district_nexus
+                value > 0
+            }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_districts
+            parameters = { type = district_city }
+            variable = gigas_temp_alderson_counter
+        }
+    }
+    if = {
+        limit = {
+            num_districts = {
+                type = district_hive
+                value > 0
+            }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_districts
+            parameters = { type = district_hive }
+            variable = gigas_temp_alderson_counter
+        }
+    }
+    # alderson zone is worth 15x of a normal zone
+    divide_variable = { which = gigas_temp_alderson_counter value = 15 }
+    ceiling_variable  = gigas_temp_alderson_counter
+
+    # dont think switch will work here so :clueless1:
+    if = {
+        limit = { has_zone = { zone = zone_foundry } }
+        set_planet_flag = gigas_temp_alderson_foundry
+    }
+    if = {
+        limit = { has_zone = { zone = zone_factory } }
+        set_planet_flag = gigas_temp_alderson_factory
+    }
+    if = {
+        limit = { has_zone = { zone = zone_research } }
+        set_planet_flag = gigas_temp_alderson_research
+    }
+    if = {
+        limit = { has_zone = { zone = zone_research_physics } }
+        set_planet_flag = gigas_temp_alderson_research_physics
+    }
+    if = {
+        limit = { has_zone = { zone = zone_research_society } }
+        set_planet_flag = gigas_temp_alderson_research_society
+    }
+    if = {
+        limit = { has_zone = { zone = zone_research_engineering } }
+        set_planet_flag = gigas_temp_alderson_research_engineering
+    }
+    if = {
+        limit = { has_zone = { zone = zone_unity } }
+        set_planet_flag = gigas_temp_alderson_unity
+    }
+    if = {
+        limit = { has_zone = { zone = zone_unity_spiritualist } }
+        set_planet_flag = gigas_temp_alderson_unity_spiritualist
+    }
+    if = {
+        limit = { has_zone = { zone = zone_unity_bio_trophy } }
+        set_planet_flag = gigas_temp_alderson_unity_bio_trophy
+    }
+    if = {
+        limit = { has_zone = { zone = zone_industrial } }
+        set_planet_flag = gigas_temp_alderson_industrial
+    }
+    if = {
+        limit = { has_zone = { zone = zone_fortress } }
+        set_planet_flag = gigas_temp_alderson_fortress
+    }
+    if = {
+        limit = { has_zone = { zone = zone_trade } }
+        set_planet_flag = gigas_temp_alderson_trade
+    }
+    if = {
+        limit = { has_zone = { zone = zone_research_unity } }
+        set_planet_flag = gigas_temp_alderson_archive
+    }
+
+    # now for the food / energy
+    # need 0 variables or else will get an error on comparison
+    if = {
+        limit = {
+            num_districts = {
+                type = district_generator
+                value > 0
+            }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_districts
+            parameters = { type = district_generator }
+            variable = gigas_temp_alderson_counter_energy
+        }
+        set_planet_flag = gigas_temp_alderson_energy
+    }
+    else = {
+        set_variable = { which = gigas_temp_alderson_counter_energy value = 0}
+    }
+    if = {
+        limit = {
+            num_districts = {
+                type = district_farming
+                value > 0
+            }
+        }
+        export_trigger_value_to_variable = {
+            trigger = num_districts
+            parameters = { type = district_farming }
+            variable = gigas_temp_alderson_counter_food
+        }
+        set_planet_flag = gigas_temp_alderson_food
+    }
+    else = {
+        set_variable = { which = gigas_temp_alderson_counter_food value = 0}
+    }
+    # take whichever one is bigger
+    if = {
+        limit = {  check_variable_arithmetic = { which = gigas_temp_alderson_counter_food value > gigas_temp_alderson_counter_energy } }
+        set_variable = { which = gigas_temp_alderson_counter_gaia value = gigas_temp_alderson_counter_food }
+    }
+    else = {
+        set_variable = { which = gigas_temp_alderson_counter_gaia value = gigas_temp_alderson_counter_energy }
+    }
+    clear_variable = gigas_temp_alderson_counter_energy
+    clear_variable = gigas_temp_alderson_counter_food
+    # rurals with zone = 300, alderson zone = 1500. 1500/300 = 5
+    divide_variable = { which = gigas_temp_alderson_counter_gaia value = 5 }
+    ceiling_variable  = gigas_temp_alderson_counter_gaia
 }
 
 giga_alderson_repair_after_effect = {
-	while = { count = $var_name$ add_district = $post_repair_district$ }
-	set_variable = { which = $var_name$ value = 0 }  
+    upgrade_colony_shelter = yes
+
+    # if we had a zone that goes in the ecu hypersegment, spawn it
+    if = {
+        limit = {
+            OR = {
+                has_planet_flag = gigas_temp_alderson_foundry
+                has_planet_flag = gigas_temp_alderson_factory
+                has_planet_flag = gigas_temp_alderson_industrial
+                has_planet_flag = gigas_temp_alderson_fortress
+            }
+        }
+        while = { count = gigas_temp_alderson_counter add_district = district_alderson_ecu }
+
+        # now put the zones in
+        # cant use a switch because we might hit multiple conditions
+        if = { limit = { has_planet_flag = gigas_temp_alderson_foundry }
+            add_zone = { zone = zone_alderson_alloys }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_factory }
+            add_zone = { zone = zone_alderson_cg }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_industrial }
+            add_zone = { zone = zone_alderson_factory }
+            # dont ask me whats going on with this name
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_fortress }
+            add_zone = { zone = zone_alderson_fortress }
+        }
+
+        remove_planet_flag = gigas_temp_alderson_foundry
+        remove_planet_flag = gigas_temp_alderson_factory
+        remove_planet_flag = gigas_temp_alderson_industrial
+        remove_planet_flag = gigas_temp_alderson_fortress
+    }
+
+    # if we had a zone that goes in the computing hypersegment, spawn it
+    if = {
+        limit = {
+            OR = {
+                has_planet_flag = gigas_temp_alderson_research
+                has_planet_flag = gigas_temp_alderson_research_physics
+                has_planet_flag = gigas_temp_alderson_research_society
+                has_planet_flag = gigas_temp_alderson_research_engineering
+                has_planet_flag = gigas_temp_alderson_unity
+                has_planet_flag = gigas_temp_alderson_unity_spiritualist
+                has_planet_flag = gigas_temp_alderson_unity_bio_trophy
+                has_planet_flag = gigas_temp_alderson_trade
+                has_planet_flag = gigas_temp_alderson_archive
+            }
+        }
+        while = { count = gigas_temp_alderson_counter add_district = district_alderson_pcc }
+
+        # now put the zones in
+        # cant use a switch because we might hit multiple conditions
+        if = { limit = { has_planet_flag = gigas_temp_alderson_research }
+            add_zone = { zone = zone_alderson_research }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_research_physics }
+            add_zone = { zone = zone_alderson_research_physics }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_research_society }
+            add_zone = { zone = zone_alderson_research_society }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_research_engineering }
+            add_zone = { zone = zone_alderson_research_engineering }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_unity }
+            add_zone = { zone = zone_alderson_unity }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_unity_spiritualist }
+            add_zone = { zone = zone_alderson_unity_spiritualist }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_unity_bio_trophy }
+            add_zone = { zone = zone_alderson_unity_servitor }
+        }
+        if = { limit = { has_planet_flag = gigas_temp_alderson_trade }
+            add_zone = { zone = zone_alderson_trade }
+        }
+        # spawns an extra zone cause no archive zone :shrug:
+        if = { limit = { has_planet_flag = gigas_temp_alderson_archive }
+            add_zone = { zone = zone_alderson_research }
+            # stupid unity zone split
+            if = { limit = { owner = { is_spiritualist = yes }}
+                add_zone = { zone = zone_alderson_unity_spiritualist }
+            }
+            else_if = { limit = { owner = { has_valid_civic = civic_machine_servitor }}
+                add_zone = { zone = zone_alderson_unity_servitor }
+            }
+            else = {
+                add_zone = { zone = zone_alderson_unity }
+            }
+        }
+
+        remove_planet_flag = gigas_temp_alderson_research
+        remove_planet_flag = gigas_temp_alderson_research_physics
+        remove_planet_flag = gigas_temp_alderson_research_society
+        remove_planet_flag = gigas_temp_alderson_research_engineering
+        remove_planet_flag = gigas_temp_alderson_unity
+        remove_planet_flag = gigas_temp_alderson_unity_spiritualist
+        remove_planet_flag = gigas_temp_alderson_unity_bio_trophy
+        remove_planet_flag = gigas_temp_alderson_trade
+        remove_planet_flag = gigas_temp_alderson_archive
+    }
+
+    # if we had a zone that goes in the gaia hypersegment, spawn it
+    if = {
+        limit = {
+            OR = {
+                has_planet_flag = gigas_temp_alderson_energy
+                has_planet_flag = gigas_temp_alderson_food
+            }
+        }
+        if = { limit = { owner = { is_machine_empire = yes } }
+            while = { count = gigas_temp_alderson_counter_gaia add_district = district_alderson_machine }
+        }
+        else_if = { limit = { owner = { is_hive_empire = yes } }
+            while = { count = gigas_temp_alderson_counter_gaia add_district = district_alderson_hive }
+        }
+        else = {
+            while = { count = gigas_temp_alderson_counter_gaia add_district = district_alderson_gaia }
+        }
+    }
+
+    # now put the zones in
+    # cant use a switch because we might hit multiple conditions
+    if = { limit = { has_planet_flag = gigas_temp_alderson_energy }
+        add_zone = { zone = zone_alderson_energy }
+    }
+    if = { limit = { has_planet_flag = gigas_temp_alderson_food }
+        add_zone = { zone = zone_alderson_food }
+    }
+    remove_planet_flag = gigas_temp_alderson_energy
+    remove_planet_flag = gigas_temp_alderson_food
+
+	clear_variable = gigas_temp_alderson_counter
+    clear_variable = gigas_temp_alderson_counter_gaia
 }
 
 clear_giga_mega_balance_modifiers = {
@@ -2889,13 +3316,13 @@ giga_get_species_for_colony = {
 }
 
 giga_set_has_mega_flag = {
-	set_planet_flag = has_megastructure
+	set_carrier_flag = has_megastructure
 }
 
 giga_clear_has_mega_flag = {
 	if = {
 		limit = {
-			has_planet_flag = has_megastructure
+			has_carrier_flag = has_megastructure
 			nor = {
 				# any mega is attached to this planet
 				any_system_megastructure = {
@@ -2917,14 +3344,14 @@ giga_clear_has_mega_flag = {
 				}
 				# any habitable mega is attached to this planet
 				any_moon = {
-					has_planet_flag = megastructure
+					has_carrier_flag = megastructure
 					not = { has_planet_flag = giga_planet_mega }
 					not = { has_planet_flag = giga_remove_planet }
 				}
 			}
 		}
 
-		remove_planet_flag = has_megastructure
+		remove_carrier_flag = has_megastructure
 	}
 }
 
@@ -2951,7 +3378,12 @@ giga_set_ringworld_graphical_culture = {
 				aquatic_01		= { event_target:targetringworld = { set_planet_entity = { entity = aquatic_01_$SIZE$_$TYPE$_entity		} } }
 				nemesis_01		= { event_target:targetringworld = { set_planet_entity = { entity = nemesis_01_$SIZE$_$TYPE$_entity		} } } 
 				synthetics_01	= { event_target:targetringworld = { set_planet_entity = { entity = synthetics_01_$SIZE$_$TYPE$_entity	} } } 
-				cybernetics_01	= { event_target:targetringworld = { set_planet_entity = { entity = cybernetics_01_$SIZE$_$TYPE$_entity	} } } 
+				cybernetics_01	= { event_target:targetringworld = { set_planet_entity = { entity = cybernetics_01_$SIZE$_$TYPE$_entity	} } }
+				biogenesis_01	= { event_target:targetringworld = { set_planet_entity = { entity = biogenesis_01_$SIZE$_$TYPE$_entity	} } }
+				biogenesis_02	= { event_target:targetringworld = { set_planet_entity = { entity = biogenesis_02_$SIZE$_$TYPE$_entity	} } }
+				psionic_01		= { event_target:targetringworld = { set_planet_entity = { entity = psionic_01_$SIZE$_$TYPE$_entity	} } }
+				mindwarden_01	= { event_target:targetringworld = { set_planet_entity = { entity = mindwarden_01_$SIZE$_$TYPE$_entity	} } }
+				infernal_01		= { event_target:targetringworld = { set_planet_entity = { entity = infernal_01_$SIZE$_$TYPE$_entity	} } }
 
 				default 		= { event_target:targetringworld = { set_planet_entity = { entity = $VANILLA_TYPE$_entity_01_entity graphical_culture = $SOURCE$ } } } 
 			]
@@ -2973,6 +3405,12 @@ giga_set_ringworld_graphical_culture = {
 				nemesis_01		= { event_target:targetringworld = { set_planet_entity = { entity = nemesis_01_$SIZE$_$TYPE$_sector_entity		} } }
 				cybernetics_01	= { event_target:targetringworld = { set_planet_entity = { entity = cybernetics_01_$SIZE$_$TYPE$_sector_entity	} } }
 				synthetics_01	= { event_target:targetringworld = { set_planet_entity = { entity = synthetics_01_$SIZE$_$TYPE$_sector_entity	} } }
+				biogenesis_01	= { event_target:targetringworld = { set_planet_entity = { entity = biogenesis_01_$SIZE$_$TYPE$_sector_entity	} } }
+				biogenesis_02	= { event_target:targetringworld = { set_planet_entity = { entity = biogenesis_02_$SIZE$_$TYPE$_sector_entity	} } }
+				psionic_01		= { event_target:targetringworld = { set_planet_entity = { entity = psionic_01_$SIZE$_$TYPE$_sector_entity	} } }
+				mindwarden_01	= { event_target:targetringworld = { set_planet_entity = { entity = mindwarden_01_$SIZE$_$TYPE$_sector_entity	} } }
+				infernal_01		= { event_target:targetringworld = { set_planet_entity = { entity = infernal_01_$SIZE$_$TYPE$_sector_entity	} } }
+
 				default 		= { event_target:targetringworld = { set_planet_entity = { entity = mammalian_01_$SIZE$_$TYPE$_sector_entity	} } } 
 
 				#Modded shipset compat, If you author a modded shipset or a patch for one please let me know on discord and I can add it to this switch (Bread™#7255)
@@ -3664,254 +4102,6 @@ giga_schedule_job_refresh = {
 	}
 }
 
-giga_set_stripmine_info = { 
-	#Base Size for later
-	set_variable = {
-		which = giga_original_planetsize
-		value = planet.trigger:planet_size
-	}
-	planet = {
-		#Special products
-		if = {
-			limit = { has_modifier = pd_diamond }
-			prev = { set_megastructure_flag = pd_diamond }
-		}
-		if = {
-			limit = { has_modifier = pd_chthonian }
-			prev = { set_megastructure_flag = pd_chthonian }
-		}
-		if = {
-			limit = { has_modifier = pd_ethane_ocean }
-			prev = { set_megastructure_flag = pd_ethane_ocean }
-		}
-	}
-}
-giga_stripmine_colony_destruction = {
-	planet = {
-		if = {
-			limit = { 
-				is_colony = yes 
-				OR = {
-					owner = { is_country_type = primitive }
-					pop_amount >= 1000
-				}
-			}
-			if = {
-				limit = {
-					owner = { 
-						OR = { 
-							is_machine_empire = yes 
-							is_synthetic_empire = yes 
-						}
-					}
-				}
-				prev = { 
-					set_megastructure_flag = stripmine_alloy_deposit
-					set_variable = {
-						which = gigas_stripmine_alloy_deposit_value
-						value = planet.trigger:pop_amount
-					}
-					multiply_variable = {
-						which = gigas_stripmine_alloy_deposit_value
-						value = 1.5
-					}
-					set_variable = {
-						which = gigas_stripmine_alloy_deposit_length
-						value = planet.trigger:planet_size
-					}
-					divide_variable = {
-						which = gigas_stripmine_alloy_deposit_length
-						value = 8
-					}
-					round_variable = gigas_stripmine_alloy_deposit_length
-				}
-			}
-			else_if = {
-				limit = {
-					owner = {
-						is_lithoid_empire = yes
-					}
-				}
-				prev = {
-					set_megastructure_flag = stripmine_rich_minerals_deposit
-					set_variable = {
-						which = stripmine_rich_minerals_deposit_value
-						value = planet.trigger:pop_amount
-					}
-					multiply_variable = {
-						which = stripmine_rich_minerals_deposit_value
-						value = 2.5
-					}
-					set_variable = {
-						which = gigas_stripmine_rich_minerals_deposit_length
-						value = planet.trigger:planet_size
-					}
-					divide_variable = {
-						which = gigas_stripmine_rich_minerals_deposit_length
-						value = 6
-					}
-					round_variable = gigas_stripmine_rich_minerals_deposit_length
-				}
-			}
-			else = {
-				prev = { 
-					set_megastructure_flag = stripmine_food_deposit
-					set_variable = {
-						which = giga_stripmine_food_deposit_value
-						value = planet.trigger:pop_amount
-					}
-					multiply_variable = {
-						which = giga_stripmine_food_deposit_value
-						value = 3
-					}
-				} 
-			}
-			prev = {
-				set_megastructure_flag = planet_had_colony
-			}
-		}
-		if ={
-			limit = { is_colony = yes }
-			every_owned_pop_group = { kill_all_pop = yes }
-			remove_all_buildings = yes
-			destroy_colony = yes
-			change_pc = pc_strip_mined
-		}
-	}
-	every_country = {
-		limit = {
-			has_communications = event_target:giga_stripmine_builder
-			NOT = { is_country = event_target:giga_stripmine_builder }
-			prev = {
-				has_megastructure_flag = planet_had_colony
-			}
-			NOR = {
-				is_country_type = fallen_empire
-				is_xenophobe = yes
-				is_xenophage = yes # i.e. consumes one or more of its constituent Species
-			}
-		}
-		add_opinion_modifier = {
-			who = event_target:giga_stripmine_builder
-			modifier = opinion_xenophage_stripmine
-		}
-	}
-}
-
-giga_stripmine_size_drop = {
-	planet = { 
-		change_planet_size = -1 
-		if = {
-			limit = { 
-				NOT = {
-					is_planet_class = pc_strip_mined
-				}
-			}
-			change_pc = pc_strip_mined
-		}
-	}
-	#Variable time
-	change_variable = {
-		which = gigas_stripmine_rich_mineral_deposit_length
-		value = -1
-	}
-	change_variable = {
-		which = gigas_stripmine_alloy_deposit_length
-		value = -1
-	}
-	change_variable = {
-		which = gigas_stripmine_supertensile_deposit_length
-		value = -1
-	}
-	change_variable = {
-		which = gigas_stripmine_gas_deposit_length
-		value = -1
-	}
-	change_variable = {
-		which = gigas_stripmine_motes_deposit_length
-		value = -1
-	}
-	change_variable = {
-		which = gigas_stripmine_crystal_deposit_length
-		value = -1
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_rich_mineral_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_rich_mineral_deposit
-		clear_variable = gigas_stripmine_mineral_deposit_value
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_alloy_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_alloy_deposit
-		clear_variable = gigas_stripmine_alloy_deposit_value
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_gas_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_gas_deposit
-		clear_variable = gigas_stripmine_gas_deposit_value
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_crystal_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_crystal_deposit
-		clear_variable = gigas_stripmine_crystal_deposit_value
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_motes_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_motes_deposit
-		clear_variable = gigas_stripmine_motes_deposit_value
-	}
-	if = {
-		limit = {
-			check_variable = {
-				which = gigas_stripmine_supertensile_deposit_length
-				value = 0
-			}
-		}
-		remove_megastructure_flag = stripmine_supertensile_deposit
-		clear_variable = gigas_stripmine_supertensile_deposit_value
-	}
-	planet = {
-		fire_on_action = {
-			on_action = on_size_stripmined 
-			scopes = {
-				from = prev
-				fromfrom = event_target:situation_of_stripmine_@prev
-			}
-		}
-		# log = "Look the on_action fired!"
-	}
-}
-
-giga_clear_stripmine_speed_flags = {
-	remove_megastructure_flag = stripmine_quick
-	remove_megastructure_flag = stripmine_slow
-}
-
 # remove dyson etc modifiers for when we blow up a system
 giga_clear_mega_planet_modifiers = {
 	remove_modifier = dyson_swarm_1_mod
@@ -3979,7 +4169,7 @@ giga_cosmogenesis_effect = {
 	make_fallen_empire = yes
 	every_country = {
 		limit = {
-			is_country_type = default
+			giga_is_standard_country_type = yes
 		}
 		country_event = { id = crisis.7518 days = 5 }
 	}
@@ -4142,86 +4332,84 @@ give_random_kilo_tech = {
 			}
 		}
 	}
-	else_if = {
-		limit = {
-			OR = {
-				AND = {
-					OR = {
-						has_utopia = yes
-						has_toxoids = yes
-						has_federations_dlc = yes
-					}
-					NOT = { has_technology = tech_habitat_1 }
-				}
-				NOT = { has_technology = giga_tech_orbital_elysium }
-				AND = {
-					has_overlord_dlc = yes
-					NOT = { has_technology = tech_orbital_ring_tier_1 }
-				}
-			}
-		}
-		random_list = {
-			1 = {
-				modifier = {
-					has_utopia = no
-					has_toxoids = no
-					has_federations_dlc = no
-					factor = 0
-				}
-				modifier = {
-					has_technology = tech_habitat_1
-					factor = 0
-				}
-				add_research_option = tech_habitat_1
-				add_tech_progress = {
-					tech = tech_habitat_1
-					progress = 0.25
-				}
-			}
-			1 = {
-				modifier = {
-					has_technology = giga_tech_orbital_elysium
-					factor = 0
-				}
-				add_research_option = giga_tech_orbital_elysium
-				add_tech_progress = {
-					tech = giga_tech_orbital_elysium
-					progress = 0.25
-				}
-			}
-			1 = {
-				modifier = {
-					has_overlord_dlc = no
-					factor = 0
-				}
-				modifier = {
-					has_technology = tech_orbital_ring_tier_1
-					factor = 0
-				}
-				add_research_option = tech_orbital_ring_tier_1
-				add_tech_progress = {
-					tech = tech_orbital_ring_tier_1
-					progress = 0.25
-				}
-			}
-			1 = {
-				modifier = {
-					has_technology = giga_tech_orbital_arcologies
-					factor = 0
-				}
-				modifier = {
-					has_overlord_dlc = yes
-					NOT = { has_technology = tech_orbital_ring_tier_1 }
-					factor = 0
-				}
-				add_research_option = giga_tech_orbital_arcologies
-				add_tech_progress = {
-					tech = giga_tech_orbital_arcologies
-					progress = 0.25
-				}
-			}
-		}
-	}
+	# else_if = { #disabled since 4.0
+	# 	limit = {
+	# 		OR = {
+	# 			AND = {
+	# 				OR = {
+	# 					has_toxoids = yes
+	# 					has_federations_dlc = yes
+	# 				}
+	# 				NOT = { has_technology = tech_habitat_1 }
+	# 			}
+	# 			NOT = { has_technology = giga_tech_orbital_elysium }
+	# 			AND = {
+	# 				has_overlord_dlc = yes
+	# 				NOT = { has_technology = tech_orbital_ring_tier_1 }
+	# 			}
+	# 		}
+	# 	}
+	# 	random_list = {
+	# 		1 = {
+	# 			modifier = {
+	# 				has_toxoids = no
+	# 				has_federations_dlc = no
+	# 				factor = 0
+	# 			}
+	# 			modifier = {
+	# 				has_technology = tech_habitat_1
+	# 				factor = 0
+	# 			}
+	# 			add_research_option = tech_habitat_1
+	# 			add_tech_progress = {
+	# 				tech = tech_habitat_1
+	# 				progress = 0.25
+	# 			}
+	# 		}
+	# 		1 = {
+	# 			modifier = {
+	# 				has_technology = giga_tech_orbital_elysium
+	# 				factor = 0
+	# 			}
+	# 			add_research_option = giga_tech_orbital_elysium
+	# 			add_tech_progress = {
+	# 				tech = giga_tech_orbital_elysium
+	# 				progress = 0.25
+	# 			}
+	# 		}
+	# 		1 = {
+	# 			modifier = {
+	# 				has_overlord_dlc = no
+	# 				factor = 0
+	# 			}
+	# 			modifier = {
+	# 				has_technology = tech_orbital_ring_tier_1
+	# 				factor = 0
+	# 			}
+	# 			add_research_option = tech_orbital_ring_tier_1
+	# 			add_tech_progress = {
+	# 				tech = tech_orbital_ring_tier_1
+	# 				progress = 0.25
+	# 			}
+	# 		}
+	# 		1 = {
+	# 			modifier = {
+	# 				has_technology = giga_tech_orbital_arcologies
+	# 				factor = 0
+	# 			}
+	# 			modifier = {
+	# 				has_overlord_dlc = yes
+	# 				NOT = { has_technology = tech_orbital_ring_tier_1 }
+	# 				factor = 0
+	# 			}
+	# 			add_research_option = giga_tech_orbital_arcologies
+	# 			add_tech_progress = {
+	# 				tech = giga_tech_orbital_arcologies
+	# 				progress = 0.25
+	# 			}
+	# 		}
+	# 	}
+	# }
 	else_if = {
 		limit = {
 			NOT = { has_technology = giga_tech_engineering_test_site }
@@ -4471,7 +4659,7 @@ giga_dyson_freeze = {
 		if = {
 			limit = {
 				OR = {
-					has_colony_progress > 0
+					is_under_colonization = yes
 					is_colony = yes
 				}
 			}
@@ -4487,3 +4675,286 @@ giga_dyson_freeze = {
 		change_pc = pc_barren_cold
 	}
 }
+
+# Calculate BM in a system
+calculate_system_bm = {
+	set_variable = {
+		which = giga_system_bm
+		value = 1
+	}
+	every_system_planet = {
+		limit = { is_star = no is_astral_scar = no }
+		solar_system = {
+			change_variable = {
+				which = giga_system_bm
+				value = PREV.value:giga_bulk_matter_in_planet
+			}
+		}
+	}
+}
+
+generate_bulk_matter_cache = {
+	if = {
+		limit = { has_star_flag = giga_system_bm_cache_needed }
+		remove_star_flag = giga_system_bm_cache_needed
+		spawn_planet = {
+			class = "pc_bulk_matter_cache"
+			location = fromfrom
+			orbit_distance_offset = 150
+			orbit_angle_offset = 0
+			init_effect = {
+				set_planet_size = solar_system.giga_system_bm_cache
+				set_name = "Bulk Matter Cache"
+				set_surveyed = { surveyed = yes surveyor = from }
+				set_all_comms_surveyed = yes
+				add_modifier = {
+					modifier = giga_bulk_matter_cache
+					days = -1
+				}
+			}
+		}
+	}
+}
+
+remove_bm_cost_from_stockpile = {
+	if = {
+		limit = { NOT = { has_global_flag = giga_bulk_matter_cost_disabled } }
+		from = {
+			add_resource = {
+				giga_sr_bulk_matter = -1
+				mult = ROOT.giga_system_bm_cost
+			}
+		}
+	}
+}
+
+start_dismantling_planet_for_bm = {
+	# remove terraforming modifiers
+	if = {
+		limit = {
+			OR = {
+				has_modifier = terraforming_candidate
+				has_modifier = frozen_terraforming_candidate
+				has_modifier = toxic_terraforming_candidate
+			}
+		}
+		remove_modifier = terraforming_candidate
+		remove_modifier = frozen_terraforming_candidate
+		remove_modifier = toxic_terraforming_candidate
+	}
+	set_planet_flag = getting_harvested_for_printing
+	giga_set_has_mega_flag = yes
+	solar_system = {
+		spawn_megastructure = {
+			type = moon_printer_orbital_mass_harvester_0
+			planet = event_target:planet_being_harvested_for_printing
+			owner = space_owner
+		}
+		space_owner = {
+			every_owned_megastructure = {
+				limit = { is_megastructure_type = moon_printer_orbital_mass_harvester_0 }
+				upgrade_megastructure_to = moon_printer_orbital_mass_harvester_1
+			}
+		}
+	}
+}
+
+# Make PCC
+
+giga_planetary_computer = {
+	set_planet_flag = giga_planetary_computer
+	change_pc = pc_giga_planetary_computer
+	clear_deposits = yes
+	clear_planet_modifiers = yes
+
+	add_deposit = d_giga_pcc_mechanics
+
+	if = {
+		limit = {
+			is_colony = no
+		}
+		giga_start_ai_colony_if_safe = yes
+	}
+	if = {
+		limit = { is_colony = yes }
+		add_district = district_giga_pcc_hab
+	}
+}
+
+#################################
+### Create Ship Effects #########
+#################################
+giga_moon_cold_barren = {	create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Cold Barren Attack Moon" design = "Cold Barren Planetoid"	effect = { set_ship_flag = giga_moon_cold_barren } } } } }
+giga_moon_frozen = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Frozen Attack Moon"		design = "Frozen Planetoid"			effect = { set_ship_flag = giga_moon_frozen } } } } }
+giga_moon_barren = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Barren Attack Moon"		design = "Barren Planetoid"			effect = { set_ship_flag = giga_moon_barren } } } } }
+giga_moon_molten = {		create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Molten Attack Moon"		design = "Molten Planetoid"			effect = { set_ship_flag = giga_moon_molten } } } } }
+giga_moon_disco = {			create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Party Attack Moon"		design = "Disco Planetoid"			effect = { set_ship_flag = giga_moon_disco } } } } }
+giga_moon_luna = {			create_fleet = { name = "Attack Moon" settings = { spawn_debris = no } effect = { set_owner = prev create_ship = { name = "Luna"					design = "Luna"						effect = { set_ship_flag = giga_moon_luna } } } } }
+
+
+giga_war_moon_debris_mega = {
+	random_system = {
+		limit = {
+			NOR = {
+				has_star_flag = empire_cluster
+				has_star_flag = war_moon_planet_here
+			}
+		}
+		set_star_flag = war_moon_planet_here
+		random_list = {
+			1 = { spawn_megastructure = { type = war_moon_debris_cold_barren	random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+			1 = { spawn_megastructure = { type = war_moon_debris_barren			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+			1 = { spawn_megastructure = { type = war_moon_debris_molten			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+			1 = { spawn_megastructure = { type = war_moon_debris_luna			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+			1 = { spawn_megastructure = { type = war_moon_debris_disco			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+			1 = { spawn_megastructure = { type = war_moon_debris_frozen			random_pos = yes orbit_angle = 360 orbit_distance = 200 } }
+		}
+	}
+}
+
+giga_war_planet_debris_mega = {
+	random_system = {
+		limit = {
+			NOR = {
+				has_star_flag = empire_cluster
+				has_star_flag = war_moon_planet_here
+			}
+		}
+		set_star_flag = war_moon_planet_here
+		spawn_megastructure = {
+			type = war_planet_debris
+			random_pos = yes
+			orbit_angle = 360
+			orbit_distance = 200
+		}
+	}
+}
+
+giga_war_moon = {
+	create_fleet = {
+		name = "Attack Moon"
+		settings = { spawn_debris = no }
+		effect = {
+			set_owner = prev
+			create_ship = {
+				name = "Attack Moon"
+				random_existing_design = giga_war_moon
+				effect = {
+					set_ship_flag = random
+					[[ship_name]
+						set_name = {
+							key = $ship_name$
+							]
+							[[ship_name_variables]
+							variable_string = $ship_name_variables$
+							]
+							[[ship_name]
+						}
+					]
+				}
+			}
+			set_formation_scale = 5
+
+			[[fleet_name]
+				set_name = {
+					key = $fleet_name$
+					]
+					[[fleet_name_variables]
+					variable_string = $fleet_name_variables$
+					]
+					[[fleet_name]
+				}
+			]
+		}
+	}
+}
+
+giga_planet_craft = {
+	create_fleet = {
+		name = "Behemoth Planetcraft"
+		settings = {
+			spawn_debris = no
+			can_change_composition = yes #no
+			#is_boss = no
+		}
+		effect = {
+			set_owner = prev
+			create_ship = {
+				name = "Behemoth Planetcraft"
+				graphical_culture = root.from
+				random_existing_design = giga_planet_behemoth
+				effect = {
+					set_ship_flag = giga_planet
+
+					[[ship_name]
+						set_name = {
+							key = $ship_name$
+							]
+							[[ship_name_variables]
+							variable_string = $ship_name_variables$
+							]
+							[[ship_name]
+						}
+					]
+				}
+			}
+			set_formation_scale = 10
+
+			[[fleet_name]
+				set_name = {
+					key = $fleet_name$
+					]
+					[[fleet_name_variables]
+					variable_string = $fleet_name_variables$
+					]
+					[[fleet_name]
+				}
+			]
+		}
+	}
+}
+
+giga_system_craft = {
+	create_fleet = {
+		name = "The Stellar Systemcraft"
+		settings = {
+			spawn_debris = no
+			can_change_composition = yes #no
+			is_boss = no
+		}
+		effect = {
+			set_owner = prev
+			create_ship = {
+				name = "The Stellar Systemcraft"
+				graphical_culture = root.from
+				random_existing_design = giga_systemcraft
+				effect = {
+
+					[[ship_name]
+						set_name = {
+							key = $ship_name$
+							]
+							[[ship_name_variables]
+							variable_string = $ship_name_variables$
+							]
+							[[ship_name]
+						}
+					]
+				}
+			}
+			set_formation_scale = 20
+
+			[[fleet_name]
+				set_name = {
+					key = $fleet_name$
+					]
+					[[fleet_name_variables]
+					variable_string = $fleet_name_variables$
+					]
+					[[fleet_name]
+				}
+			]
+		}
+	}
+}
+### WARNING: Would not advise adding any scripted effects below the "Create Ship Effects" comment as PLS cannot understand the celestial spawn effects and all effects below them will be treated as invalid by the plugin

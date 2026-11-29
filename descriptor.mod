@@ -1,7 +1,7 @@
-version="4.0.*"
+version="3.41.3"
 tags={
 	"Gameplay"
 }
-name="Gigastructural Engineering & More (4.0)"
-supported_version="v4.0.*"
+name="Gigastructural Engineering & More (DEV)"
+supported_version="v4.6.*"
 remote_file_id="1121692237"

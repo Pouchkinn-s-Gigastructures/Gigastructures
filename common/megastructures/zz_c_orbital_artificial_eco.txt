@@ -60,6 +60,36 @@ orbital_artificial_eco_0 = {
 		}
 	}
 
+	build_system_tooltip = giga_science_candidate_count
+	tooltip_system_score = {
+		base = 0
+		complex_trigger_modifier = {
+			trigger = count_system_planet
+			parameters = {
+				limit = {
+					NOT = { has_deposit_for = shipclass_mining_station }
+					is_star = no
+					is_astral_scar = no
+					colonizable_planet = no
+				}
+			}
+			mode = add
+		}
+	}
+	tooltip_system_score_low_threshold = 10
+	tooltip_system_score_high_threshold = 16
+	tooltip_best_systems_header = "MEGASTRUCTURE_SCIENCE_KILO_BEST_SYSTEMS_TOOLTIP_HEADER"
+	tooltip_system_filter = {
+		solar_system = {
+			giga_system_has_artificial_eco = no
+			any_system_planet = {
+				is_planet_class = pc_toxic
+			}
+		}
+		system_has_arc_furnace = no
+		giga_system_has_planetary_seeder_nexus = no
+	}
+
 	potential = {
 		has_technology = giga_tech_orbital_artificial_eco
 		NOT = { has_global_flag = orbital_artificial_eco_disabled }
@@ -73,7 +103,7 @@ orbital_artificial_eco_0 = {
 	}
 
 	possible = {
-		custom_tooltip = { fail_text = "requires_inside_border"				is_inside_border = from }
+        inline_script = megastructures/system_ownership_or_waystation_check
 		custom_tooltip = { fail_text = "requires_no_anomaly" 				NOT = { any_system_planet = { has_anomaly = yes } } }
 		custom_tooltip = { fail_text = "requires_no_arc_furnace" 			system_has_arc_furnace = no }
 		custom_tooltip = { fail_text = "requires_no_orb_eco_arc"			NOT = { any_system_megastructure = { ehof_giga_new_is_artificial_eco = yes } } }
@@ -130,6 +160,40 @@ orbital_artificial_eco_0 = {
 		mult = value:giga_ai_materialist_plus
 
 		modifier = { factor = 2.00	from = { has_federation = yes federation = { has_federation_type = research_federation } } }
+
+		# Should probably incorporate these into one of the above script values, something for someone smarter than me to do properly
+		modifier = {
+			factor = 0
+			from = {
+				is_nomadic = yes
+			}
+			NOT = {
+				any_fleet_in_system = {
+					OR = {
+						is_ship_size = starbase_waystation_2
+						is_ship_size = starbase_waystation_3
+					}
+					owner? = {
+						is_same_value = from
+					}
+				}
+			}
+		}
+
+		modifier = {
+			factor = 0.1
+			from = {
+				is_nomadic = yes
+			}
+			owner? = {
+				NOT = {
+					benefits_from_waystation_network = {
+						NOMAD = from
+						SYSTEM_OWNER = this
+					}
+				}
+			}
+		}
 	}
 
 
@@ -183,7 +247,6 @@ orbital_artificial_eco_0 = {
 			set_planet_flag = giga_eco_arcology_stage_1
 			save_event_target_as = target_planet
 			add_deposit = d_society_2
-			science_kilo_update_orbital_effect = yes
 		}
 		fromfrom = {
 			set_megastructure_flag = giga_dismantle_ready
@@ -220,9 +283,6 @@ orbital_artificial_eco_0 = {
 			}
 			set_planet_flag = giga_eco_arcology_stage_1
 		}
-		fromfrom.planet = {
-			set_planet_flag = has_eco_arc
-		}
 	}
 	on_dismantle_complete = {
 		every_system_planet = {
@@ -234,11 +294,8 @@ orbital_artificial_eco_0 = {
 				TYPE = society
 			}
 		}
-		random_system_planet = {
-			limit = {
-				has_planet_flag = has_eco_arc
-			}
-			remove_planet_flag = has_megastructure
+		fromfrom.planet = {
+			giga_clear_has_mega_flag = yes
 			remove_planet_flag = has_eco_arc
 		}
 		from = {
@@ -360,7 +417,6 @@ orbital_artificial_eco_1 = {
 			set_planet_flag = giga_eco_arcology_stage_2
 			save_event_target_as = target_planet
 			add_deposit = d_society_2
-			science_kilo_update_orbital_effect = yes
 		}
 		fromfrom = {
 			if = {
@@ -403,9 +459,6 @@ orbital_artificial_eco_1 = {
 			}
 			set_planet_flag = giga_eco_arcology_stage_2
 		}
-		fromfrom.planet = {
-			set_planet_flag = has_eco_arc
-		}
 	}
 	on_dismantle_complete = {
 		every_system_planet = {
@@ -417,11 +470,8 @@ orbital_artificial_eco_1 = {
 				TYPE = society
 			}
 		}
-		random_system_planet = {
-			limit = {
-				has_planet_flag = has_eco_arc
-			}
-			remove_planet_flag = has_megastructure
+		fromfrom.planet = {
+			giga_clear_has_mega_flag = yes
 			remove_planet_flag = has_eco_arc
 		}
 		from = {
@@ -538,7 +588,6 @@ orbital_artificial_eco_2 = {
 			set_planet_flag = giga_eco_arcology_stage_3
 			save_event_target_as = target_planet
 			add_deposit = d_society_1
-			science_kilo_update_orbital_effect = yes
 			add_modifier = {
 				modifier = orbital_eco_arcology_3_mod
 				days = -1
@@ -584,9 +633,6 @@ orbital_artificial_eco_2 = {
 			}
 			set_planet_flag = giga_eco_arcology_stage_3
 		}
-		fromfrom.planet = {
-			set_planet_flag = has_eco_arc
-		}
 	}
 	on_dismantle_complete = {
 		every_system_planet = {
@@ -598,11 +644,8 @@ orbital_artificial_eco_2 = {
 				TYPE = society
 			}
 		}
-		random_system_planet = {
-			limit = {
-				has_planet_flag = has_eco_arc
-			}
-			remove_planet_flag = has_megastructure
+		fromfrom.planet = {
+			giga_clear_has_mega_flag = yes
 			remove_planet_flag = has_eco_arc
 		}
 		from = {
@@ -635,7 +678,7 @@ orbital_artificial_eco_3 = {
 	use_planet_resource = yes
 	upgrade_from = { orbital_artificial_eco_2 }
 	construction_blocks_and_blocked_by = none
-	show_in_outliner = no
+	show_in_outliner = yes
 
 	outliner_trigger = {
 		exists = owner
@@ -693,6 +736,7 @@ orbital_artificial_eco_3 = {
 
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
 	on_build_complete = {
+		fromfrom = { set_megastructure_flag = giga_outliner_hidden_by_@owner }
 		save_event_target_as = giga_system
 		from = {
 			create_message = {
@@ -710,17 +754,6 @@ orbital_artificial_eco_3 = {
 					localization = SYSTEM
 					scope = root
 				}
-			}
-			if = {
-				limit = {
-					NOR = {
-						has_global_flag = giga_achievements_disabled
-						has_country_flag = giga_achievement_56
-					}
-				}
-				set_country_flag = giga_achievement_56
-				set_timed_country_flag = { flag = giga_achievement_56_notification days = 30 }
-				giga_achievement_sound = yes
 			}
 		}
 		fromfrom.planet = {
@@ -745,7 +778,6 @@ orbital_artificial_eco_3 = {
 			set_planet_flag = giga_eco_arcology_stage_4
 			save_event_target_as = target_planet
 			add_deposit = d_society_1
-			science_kilo_update_orbital_effect = yes
 			add_modifier = {
 				modifier = orbital_eco_arcology_4_mod
 				days = -1
@@ -789,9 +821,6 @@ orbital_artificial_eco_3 = {
 			}
 			set_planet_flag = giga_eco_arcology_stage_4
 		}
-		fromfrom.planet = {
-			set_planet_flag = has_eco_arc
-		}
 	}
 	on_dismantle_complete = {
 		every_system_planet = {
@@ -803,11 +832,8 @@ orbital_artificial_eco_3 = {
 				TYPE = society
 			}
 		}
-		random_system_planet = {
-			limit = {
-				has_planet_flag = has_eco_arc
-			}
-			remove_planet_flag = has_megastructure
+		fromfrom.planet = {
+			giga_clear_has_mega_flag = yes
 			remove_planet_flag = has_eco_arc
 			set_planet_entity = {
 				entity = pc_toxic
@@ -835,6 +861,7 @@ orbital_artificial_eco_3 = {
 }
 
 #Ruined
+## Tags: @ruined
 orbital_artificial_eco_ruined = {
 	entity = "giga_zoo_new_destroyed"
 	portrait = "GFX_megastructure_construction_background"
@@ -850,6 +877,7 @@ orbital_artificial_eco_ruined = {
 }
 
 #Restored
+## Tags: @restored
 orbital_artificial_eco_restored = {
 	entity = "giga_zoo_new_4"
 	construction_entity = "giga_zoo_new_4"
@@ -859,7 +887,7 @@ orbital_artificial_eco_restored = {
 	use_planet_resource = yes
 	upgrade_from = { orbital_artificial_eco_ruined }
 	construction_blocks_and_blocked_by = none
-	show_in_outliner = no
+	show_in_outliner = yes
 
 	outliner_trigger = {
 		exists = owner
@@ -920,6 +948,7 @@ orbital_artificial_eco_restored = {
 
 	ai_weight = { factor = value:giga_ai_base_repairs } # If we can build it, we will build it
 	on_build_complete = {
+		fromfrom = { set_megastructure_flag = giga_outliner_hidden_by_@owner }
 		fromfrom.planet = {
 			set_planet_flag = has_eco_arc
 			set_planet_entity = {
@@ -960,7 +989,6 @@ orbital_artificial_eco_restored = {
 			add_deposit = d_society_1
 			add_deposit = d_society_2
 			add_deposit = d_society_2
-			science_kilo_update_orbital_effect = yes
 			add_modifier = {
 				modifier = orbital_eco_arcology_4_mod
 				days = -1
@@ -1004,9 +1032,6 @@ orbital_artificial_eco_restored = {
 			}
 			set_planet_flag = giga_eco_arcology_stage_4
 		}
-		fromfrom.planet = {
-			set_planet_flag = has_eco_arc
-		}
 	}
 	on_dismantle_complete = {
 		every_system_planet = {
@@ -1018,11 +1043,8 @@ orbital_artificial_eco_restored = {
 				TYPE = society
 			}
 		}
-		random_system_planet = {
-			limit = {
-				has_planet_flag = has_eco_arc
-			}
-			remove_planet_flag = has_megastructure
+		fromfrom.planet = {
+			giga_clear_has_mega_flag = yes
 			remove_planet_flag = has_eco_arc
 			set_planet_entity = {
 				entity = pc_toxic
