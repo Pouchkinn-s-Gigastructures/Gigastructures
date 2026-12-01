@@ -15,10 +15,17 @@ country_event = {
 		room = shroud_room
 	}
 
+	# blocks nomads from opening a second copy of this menu
+	immediate = { set_country_flag = giga_psychic_beacon_menu_open }
+
 	option = { # Illuminate (Change planet class from shrouded to lifeless)
 		name = "giga_psychic_beacon.001.a"
 		custom_tooltip = "giga_psychic_beacon.001.a.tooltip"
 		allow = {
+			custom_tooltip = {
+				fail_text = "cannot_illuminate_nomadic"
+				is_nomadic = no
+			}
 			resource_stockpile_compare = { resource = giga_sr_psionic_sublimate value >= 20 }
 			custom_tooltip = {
 				fail_text = "can_already_illuminate"
@@ -42,7 +49,7 @@ country_event = {
 		name = "giga_psychic_beacon.001.b"
 		custom_tooltip = "giga_psychic_beacon.001.b.tooltip"
 		allow = {
-			resource_stockpile_compare = { resource = giga_sr_psionic_sublimate value >= 30 }
+			resource_stockpile_compare = { resource = giga_sr_psionic_sublimate value >= 50 }
 			NOT = { has_modifier = "giga_psychic_traverse" }
 		}
 		add_resource = { giga_sr_psionic_sublimate = -50 }
@@ -54,6 +61,10 @@ country_event = {
 		name = "giga_psychic_beacon.001.c"
 		custom_tooltip = "giga_psychic_beacon.001.c.tooltip"
 		allow = {
+			custom_tooltip = {
+				fail_text = "cannot_dominate_nomadic"
+				is_nomadic = no
+			}
 			resource_stockpile_compare = { resource = giga_sr_psionic_sublimate value >= 200 }
 			custom_tooltip = {
 				fail_text = "must_be_at_war_and_own_systems"
@@ -153,10 +164,16 @@ country_event = {
 	}
 
 	after = {
-		random_owned_megastructure = {
-			limit = { is_megastructure_type = psychic_beacon_4 }
-			solar_system = { spawn_megastructure = { type = "psychic_beacon_3" coords_from = prev owner = root } }
-			remove_megastructure = this
+		remove_country_flag = giga_psychic_beacon_menu_open
+		if = {
+			limit = {
+				is_nomadic = no
+			}
+			random_owned_megastructure = {
+				limit = { is_megastructure_type = psychic_beacon_4 }
+				solar_system = { spawn_megastructure = { type = "psychic_beacon_3" coords_from = prev owner = root } }
+				remove_megastructure = this
+			}
 		}
 	}
 }
@@ -1591,12 +1608,7 @@ planet_event = {
 	trigger = {
 		from = {
 			has_technology = giga_tech_psychic_beacon
-			any_owned_megastructure = {
-				OR = {
-					is_megastructure_type = psychic_beacon_3
-					is_megastructure_type = psychic_beacon_4
-				}
-			}
+			giga_has_active_psionic_beacon = yes
 		}
 		FROMFROM = {
 			is_robot_pop = no
