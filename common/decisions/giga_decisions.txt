@@ -504,30 +504,61 @@ decision_systemcraft_crew = {
 			}
 			has_megastructure = war_system_4
 		}
+		NOR = {
+			has_modifier = resort_colony
+			has_modifier = giga_planet_systemcraft_crew_taken
+			is_planet_class = pc_cosmogenesis_world
+		}
 	}
 
 	resources = {
 		category = decisions
 		cost = {
-			energy = 25000
-			unity = 10000
+			unity = 2500
 		}
 	}
 
 	allow = {
-		count_owned_pop_amount = { count >= 4100 }
-		owner = { resource_stockpile_compare = { resource = energy value >= 1000 } }
+		custom_tooltip = {
+			fail_text = decision_systemcraft_crew_fail_tooltip
+			count_owned_pop_amount = {
+				limit = { giga_systemcraft_crew_eligible = yes }
+				count >= 4100
+			}
+		}
 	}
 
 	effect = {
-		owner = {
-			set_country_flag = systemcraft_crew_required
-			country_event = { id = giga_dialog.2808 }
-		}
-		while = {
-			count = 40
-			random_owned_pop_group = {
-				kill_single_pop = yes
+		custom_tooltip = decision_systemcraft_crew_effects
+		add_modifier = { modifier = giga_planet_systemcraft_crew_taken days = 1800 }
+		hidden_effect = {
+			set_variable = { which = giga_crew_to_kill value = 4000 }
+			while = {
+				count = giga_crew_to_kill
+				limit = { check_variable = { which = giga_crew_to_kill value > 0 } }
+				ordered_owned_pop_group = {
+					limit = {
+						pop_group_size > 0
+						giga_systemcraft_crew_eligible = yes
+					}
+					position = 0
+					order_by = value:giga_systemcraft_crew_order
+					if = {
+						limit = { pop_group_size > prev.giga_crew_to_kill }
+						kill_pop_group = { pop_group = this amount = prev.giga_crew_to_kill }
+						prev = { set_variable = { which = giga_crew_to_kill value = 0 } }
+					}
+					else = {
+						export_trigger_value_to_variable = { trigger = pop_group_size variable = giga_crew_taken }
+						kill_pop_group = { pop_group = this percentage = 1 }
+						prev = { subtract_variable = { which = giga_crew_to_kill value = prev.giga_crew_taken } }
+					}
+				}
+			}
+			clear_variable = giga_crew_to_kill
+			owner = {
+				set_country_flag = systemcraft_crew_required
+				country_event = { id = giga_dialog.2808 }
 			}
 		}
 	}
