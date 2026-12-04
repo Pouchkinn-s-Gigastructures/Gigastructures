@@ -1,515 +1,185 @@
-# Standard Candle system
-# A pair of systems specially spawned to allow calculation of the absolute locations of any solar system
-# Important for finding angles between systems for bisecting hyperlanes
-
-# spawn a single candle system, set variables and global event targets
-giga_spawn_standard_candle = {
-    inline_script = {
-        script = systems/standard_candles/spawn_standard_candle
-
-        min_distance = 20
-        max_distance = 500
-
-        distance_steps = 12 #3
-        rotation_steps = 36 #8
-    }
-}
-
-# spawn both candle systems, at distances appropriate for the galaxy size (or a best guess)
-giga_spawn_standard_candles = {
-    # general fallback values
-    set_variable = { which = giga_candle_min_distance value = 40 }
-    set_variable = { which = giga_candle_max_distance value = 300 }
-
-    # set variables from galaxy size and shape to try and avoid weird placements
-
-
-    # do the spawning
-    # the spawn effect handles setting variables and event targets
-    set_spawn_system_batch = begin
-    giga_spawn_standard_candle = yes
-
-    # refine the distance ranges so the second one is less likely to be out of place
-
-
-    # spawn second system
-    reroll_random = yes
-    giga_spawn_standard_candle = yes
-    set_spawn_system_batch = end
-
-    # clean up
-    clear_variable = giga_candle_min_distance
-    clear_variable = giga_candle_max_distance
-}
-
-@test_angle = 64
-@test_distance = 233
-giga_spawn_standard_candle_test_system = {
-    no_scope = {
-        spawn_system = {
-            initializer = giga_standard_candle_system
-
-            min_orientation_angle = @test_angle
-            max_orientation_angle = @test_angle
-
-            min_distance = @test_distance
-            max_distance = @test_distance
-
-            hyperlane = no
-        }
-    }
-}
-
-# this makes things explode due to nesting depth, beware, the cosine explodes
-# so, gonna need to restructure this whole thing to flatten out the internals somewhat... inlines for the trig I guess
-giga_do_standard_candle_test = {
-    giga_spawn_standard_candles = yes
-    giga_spawn_standard_candle_test_system = yes
-    last_created_system = {
-        giga_system_position_from_candles = yes
-    }
-}
-
-# Convert a rotation and distance to cartesian coordinates
-# rotation = variable name, angle in degrees, 0-360
-# distance = variable name, space distance units
-# x_variable = variable name, x coordinate output
-# y_variable = variable name, y coordinate output
-giga_dist_rot_to_xy = {
-    optimize_memory
-    inline_script = {
-        script = generic_parts/math/giga_bcosine_approx
-        input = $rotation$
-        output = $x_variable$
-        mult = $distance$
-    }
-    inline_script = {
-        script = generic_parts/math/giga_bsine_approx
-        input = $rotation$
-        output = $y_variable$
-        mult = $distance$
-    }
-
-    # invert them lol, need to get the configuration right
-    multiply_variable = {
-        which = $x_variable$
-        value = -1
-    }
-    multiply_variable = {
-        which = $y_variable$
-        value = -1
-    }
-}
-
-# Get an approximate value for sine of an angle, based on Bhāskara I's sine approximation formula
-# accepts an angle in degrees in the range 0-360
-# input = value or variable name for input value
-# output = variable name to save the result to
-giga_bsine_approx = {
-    optimize_memory
-    # copy input value for manipulation
-    set_variable = { which = giga_bsine_initial value = $input$ }
-    set_variable = { which = giga_bsine value = $input$ }
-
-    # if > 180, subtract 180 as the formula is only for 0-180
-    if = {
-        limit = {
-            check_variable = { which = giga_bsine value > 180 }
-        }
-        subtract_variable = { which = giga_bsine value = 180 }
-    }
-
-    set_variable = { which = $output$ value = value:giga_bsine_approx|input|giga_bsine|mult|$mult|1$| }
-
-    # negate result if input was >180
-    if = {
-        limit = {
-            check_variable = { which = giga_bsine_initial value > 180 }
-        }
-        multiply_variable = { which = $output$ value = -1 }
-    }
-
-    # clean up
-    clear_variable = giga_bsine
-    clear_variable = giga_bsine_initial
-}
-
-# Get an approximate value for cosine of an angle, based on Bhāskara I's sine approximation formula
-# accepts an angle in degrees in the range 0-360
-# input = value or variable name for input value
-# output = variable name to save the result to
-giga_bcosine_approx = {
-    optimize_memory
-    # copy input value for manipulation
-    set_variable = { which = giga_bcosine value = $input$ }
-
-    # rotate and adjust for range
-    subtract_variable = { which = giga_bcosine value = 90 }
-    if = {
-        limit = {
-            check_variable = { which = giga_bcosine value < 0 }
-        }
-        change_variable = { which = giga_bcosine value = 360 }
-    }
-
-    # sine of the adjusted value
-    inline_script = {
-        script = generic_parts/math/giga_bsine_approx
-        input = giga_bcosine
-        output = "$output$"
-        mult = $mult|1$
-    }
-
-    # clean up
-    clear_variable = giga_bcosine
-}
-
-# set up variables on the candle systems
-giga_standard_candle_set_shared_variables = {
-    optimize_memory
-    # distance between the two for use in other calculations
-    set_variable = { which = giga_candle_distance_between value = value:giga_candle_distance_between|x1|event_target:giga_candle_1.giga_candle_x|y1|event_target:giga_candle_1.giga_candle_y|x2|giga_candle_x|y2|giga_candle_y| }
-
-    # double to simplify other calcs too
-    set_variable = { which = giga_candle_distance_between_x2 value = giga_candle_distance_between }
-    multiply_variable = { which = giga_candle_distance_between_x2 value = 2 }
-
-    # x coord difference
-    set_variable = { which = giga_candle_dx value = giga_candle_x }
-    subtract_variable = { which = giga_candle_dx value = event_target:giga_candle_1.giga_candle_x }
-
-    # y coord difference
-    set_variable = { which = giga_candle_dy value = giga_candle_y }
-    subtract_variable = { which = giga_candle_dy value = event_target:giga_candle_1.giga_candle_y }
-
-    # and make sure candle 1 has the same numbers accessible
-    event_target:giga_candle_1 = {
-        set_variable = { which = giga_candle_distance_between value = prev.giga_candle_distance_between }
-        set_variable = { which = giga_candle_distance_between_x2 value = giga_candle_distance_between }
-        multiply_variable = { which = giga_candle_distance_between_x2 value = 2 }
-
-        set_variable = { which = giga_candle_dx value = prev.giga_candle_dx }
-        set_variable = { which = giga_candle_dy value = prev.giga_candle_dy }
-    }
-}
-
-# calculate coordinates for a system from standard candles
-giga_system_position_from_candles = {
-    optimize_memory
-
-    # first, we need to calculate the two possible positions by getting the intersection points of the two circles
-    # described by the distances from the candles to the target system. One of these intersections will be where it is
-    # but we'll need to find them both for now and then compare which one has a distance to the core which matches best
-
-    #############################################################
-    # important variables
-
-    # r1 - distance from candle 1 to the system
-    export_trigger_value_to_variable = {
-        trigger = distance
-        parameters = {
-            source = event_target:giga_candle_1
-            type = euclidean
-        }
-        variable = giga_cpos_r1
-    }
-
-    # r2 - distance from candle 2 to the system
-    export_trigger_value_to_variable = {
-        trigger = distance
-        parameters = {
-            source = event_target:giga_candle_2
-            type = euclidean
-        }
-        variable = giga_cpos_r2
-    }
-
-    # l - r1 squared minus r2 squared plus the square distance between candles divided by twice the distance between candles
-    set_variable = { which = giga_cpos_l value = value:giga_system_position_from_candles_l }
-
-    # l/d - l divided by the distance between candles
-    set_variable = { which = giga_cpos_ld value = giga_cpos_l }
-    #multiply_variable = { which = giga_cpos_ld value = 10000 }
-    divide_variable = { which = giga_cpos_ld value = event_target:giga_candle_1.giga_candle_distance_between }
-
-    # h - square root of r1 squared minus l squared
-    set_variable = { which = giga_cpos_h value = value:giga_system_position_from_candles_h }
-
-    # h/d - h divided by the distance between candles
-    set_variable = { which = giga_cpos_hd value = giga_cpos_h }
-    #multiply_variable = { which = giga_cpos_hd value = 10000 }
-    divide_variable = { which = giga_cpos_hd value = event_target:giga_candle_1.giga_candle_distance_between }
-
-    #############################################################
-    # parts of the solutions
-
-    # x coord part 1
-    set_variable = { which = giga_cpos_x_part1 value = giga_cpos_ld}
-    multiply_variable = { which = giga_cpos_x_part1 value = event_target:giga_candle_1.giga_candle_dx }
-    #divide_variable = { which = giga_cpos_x_part1 value = 10000}
-
-    # y coord part 1
-    set_variable = { which = giga_cpos_y_part1 value = giga_cpos_ld}
-    multiply_variable = { which = giga_cpos_y_part1 value = event_target:giga_candle_1.giga_candle_dy }
-    #divide_variable = { which = giga_cpos_y_part1 value = 10000}
-
-    # x coord part 2
-    set_variable = { which = giga_cpos_x_part2 value = giga_cpos_hd }
-    multiply_variable = { which = giga_cpos_x_part2 value = event_target:giga_candle_1.giga_candle_dy }
-    #divide_variable = { which = giga_cpos_x_part2 value = 10000}
-    #change_variable = { which = giga_cpos_x_part2 value = event_target:giga_candle_1.giga_candle_x }
-
-    # y coord part 2
-    set_variable = { which = giga_cpos_y_part2 value = giga_cpos_hd }
-    multiply_variable = { which = giga_cpos_y_part2 value = event_target:giga_candle_1.giga_candle_dx }
-    #divide_variable = { which = giga_cpos_y_part2 value = 10000}
-    #change_variable = { which = giga_cpos_y_part2 value = event_target:giga_candle_1.giga_candle_y }
-
-    #############################################################
-    # assemble the solutions
-
-    # x result 1
-    set_variable = { which = giga_cpos_x_result1 value = giga_cpos_x_part1 }
-    change_variable = { which = giga_cpos_x_result1 value = giga_cpos_x_part2 }
-    change_variable = { which = giga_cpos_x_result1 value = event_target:giga_candle_1.giga_candle_x }
-
-    # y result 1
-    set_variable = { which = giga_cpos_y_result1 value = giga_cpos_y_part1 }
-    subtract_variable = { which = giga_cpos_y_result1 value = giga_cpos_y_part2 }
-    change_variable = { which = giga_cpos_y_result1 value = event_target:giga_candle_1.giga_candle_y }
-
-    # x result 2
-    set_variable = { which = giga_cpos_x_result2 value = giga_cpos_x_part1 }
-    subtract_variable = { which = giga_cpos_x_result2 value = giga_cpos_x_part2 }
-    change_variable = { which = giga_cpos_x_result2 value = event_target:giga_candle_1.giga_candle_x }
-
-    # y result 2
-    set_variable = { which = giga_cpos_y_result2 value = giga_cpos_y_part1 }
-    change_variable = { which = giga_cpos_y_result2 value = giga_cpos_y_part2 }
-    change_variable = { which = giga_cpos_y_result2 value = event_target:giga_candle_1.giga_candle_y }
-
-    #############################################################
-    # determine which is real
-
-    # now that we have the two candidate coordinate pairs, we need to find which one is correct by comparing
-    # the distance from those points to the core to the real system's distance to core. The one with the smallest
-    # difference should be the right one. As long as we made sure the two candles aren't co-linear through the core
-    # the distances should always be sufficiently different to each other to determine which solution is real.
-
-    # distances from results to the core
-    set_variable = { which = giga_cpos_result1_dist value = value:giga_candle_result_distance|x|giga_cpos_x_result1|y|giga_cpos_y_result1| }
-    set_variable = { which = giga_cpos_result2_dist value = value:giga_candle_result_distance|x|giga_cpos_x_result2|y|giga_cpos_y_result2| }
-
-    # distance from the system to the core
-    # this is done by finding what the core distance percentage is for one candle and using the core distance percentage
-    # of the system to work out what the real distance is. This avoids needing a third candle.
-    set_variable = { which = giga_cpos_distance value = event_target:giga_candle_1.giga_candle_distance }
-    divide_variable = { which = giga_cpos_distance value = event_target:giga_candle_1.trigger:distance_to_core_percent }
-    multiply_variable = { which = giga_cpos_distance value = trigger:distance_to_core_percent }
-
-    # get the differences and square them so they're positive
-    subtract_variable = { which = giga_cpos_result1_dist value = giga_cpos_distance }
-    multiply_variable = { which = giga_cpos_result1_dist value = giga_cpos_result1_dist }
-
-    subtract_variable = { which = giga_cpos_result2_dist value = giga_cpos_distance }
-    multiply_variable = { which = giga_cpos_result2_dist value = giga_cpos_result2_dist }
-
-    # the lower difference should be the correct result
-    if = {
-        limit = {
-            check_variable = { which = giga_cpos_result1_dist value < giga_cpos_result2_dist }
-        }
-        # solution 1 is correct
-        set_variable = { which = giga_cpos_x value = giga_cpos_x_result1 }
-        set_variable = { which = giga_cpos_y value = giga_cpos_y_result1 }
-    }
-    else = {
-        # solution 2 is correct
-        set_variable = { which = giga_cpos_x value = giga_cpos_x_result2 }
-        set_variable = { which = giga_cpos_y value = giga_cpos_y_result2 }
-    }
-}
 
 # spawns a system between the currently scoped system and $target$, with $system_initializer$
 # the math for this one was sourced from gemini, and it even had a decent (if flawed) attempt at making the script
 spawn_midpoint_system = {
     $target$ = {
-        save_event_target_as = star_b
+        save_event_target_as = gms_star_b
     }
 
     # 1. Export raw distances from Star A to Star B (D), ref_x (dx), and ref_y (dy)
     export_trigger_value_to_variable = {
         trigger = distance
         parameters = {
-            source = event_target:star_b
+            source = event_target:gms_star_b
             type = euclidean
             use_bypasses = no
         }
-        variable = dist_D
+        variable = gms_dist_D
     }
 
     # create system at 0 degree offset for reference
     spawn_system = {
-        min_distance = dist_D
-        max_distance = dist_D
+        min_distance = gms_dist_D
+        max_distance = gms_dist_D
         min_orientation_angle = 0
         max_orientation_angle = 0
         hyperlane = no
         initializer = $system_initializer$
         effect = {
-            save_event_target_as = spawned_system
+            save_event_target_as = gms_spawned_system
         }
     }
 
     # measure the first reference distance
-    event_target:star_b = {
+    event_target:gms_star_b = {
         export_trigger_value_to_variable = {
             trigger = distance
             parameters = {
-                source = event_target:spawned_system
+                source = event_target:gms_spawned_system
                 type = euclidean
                 use_bypasses = no
             }
-            variable = dist_dx
+            variable = gms_dist_dx
         }
     }
 
     # move the spawned system to 90 degrees for second measurement
-    event_target:spawned_system = {
+    event_target:gms_spawned_system = {
         move_system = {
             target = prev
-            min_distance = prev.dist_D
-            max_distance = prev.dist_D
-            min_orientation_angle = 90
+            min_distance = prev.gms_dist_D
+            max_distance = prev.gms_dist_D
+            min_orientation_angle = 90 # these work just fine, at time of writing cwtools' rules marked these as errors
             max_orientation_angle = 90
             hyperlane = no
         }
     }
 
     # measure the second reference distance
-    event_target:star_b = {
+    event_target:gms_star_b = {
         export_trigger_value_to_variable = {
             trigger = distance
             parameters = {
-                source = event_target:spawned_system
+                source = event_target:gms_spawned_system
                 type = euclidean
                 use_bypasses = no
             }
-            variable = dist_dy
+            variable = gms_dist_dy
         }
     }
 
     # Bring dx and dy onto Star A's scope for clean single-scope math
-    set_variable = { which = dist_dx value = event_target:star_b.dist_dx }
-    set_variable = { which = dist_dy value = event_target:star_b.dist_dy }
+    set_variable = { which = gms_dist_dx value = event_target:gms_star_b.gms_dist_dx }
+    set_variable = { which = gms_dist_dy value = event_target:gms_star_b.gms_dist_dy }
 
     # Clean the variables on star B after bringing them over
-    event_target:star_b = {
-        clear_variable = dist_dx
-        clear_variable = dist_dy
+    event_target:gms_star_b = {
+        clear_variable = gms_dist_dx
+        clear_variable = gms_dist_dy
     }
 
     # 2. Compute 2 * D^2 (avoids early division to preserve fixed-point precision)
-    set_variable = { which = two_D_sq value = dist_D }
-    multiply_variable = { which = two_D_sq value = dist_D }
-    multiply_variable = { which = two_D_sq value = 2 }
+    set_variable = { which = gms_two_D_sq value = gms_dist_D }
+    multiply_variable = { which = gms_two_D_sq value = gms_dist_D }
+    multiply_variable = { which = gms_two_D_sq value = 2 }
 
     # 3. Compute unnormalized X = 2D^2 - dx^2 and Y = 2D^2 - dy^2
-    multiply_variable = { which = dist_dx value = dist_dx }
-    set_variable = { which = coord_x value = two_D_sq }
-    subtract_variable = { which = coord_x value = dist_dx }
+    multiply_variable = { which = gms_dist_dx value = gms_dist_dx }
+    set_variable = { which = gms_coord_x value = gms_two_D_sq }
+    subtract_variable = { which = gms_coord_x value = gms_dist_dx }
 
-    multiply_variable = { which = dist_dy value = dist_dy }
-    set_variable = { which = coord_y value = two_D_sq }
-    subtract_variable = { which = coord_y value = dist_dy }
+    multiply_variable = { which = gms_dist_dy value = gms_dist_dy }
+    set_variable = { which = gms_coord_y value = gms_two_D_sq }
+    subtract_variable = { which = gms_coord_y value = gms_dist_dy }
 
     # 4. Absolute values: ax = |x|, ay = |y|
-    set_variable = { which = abs_x value = coord_x }
+    set_variable = { which = gms_abs_x value = gms_coord_x }
     if = {
         limit = {
-            check_variable = { which = abs_x value < 0 }
+            check_variable = { which = gms_abs_x value < 0 }
         }
-        multiply_variable = { which = abs_x value = -1 }
+        multiply_variable = { which = gms_abs_x value = -1 }
     }
 
-    set_variable = { which = abs_y value = coord_y }
+    set_variable = { which = gms_abs_y value = gms_coord_y }
     if = {
         limit = {
-            check_variable = { which = abs_y value < 0 }
+            check_variable = { which = gms_abs_y value < 0 }
         }
-        multiply_variable = { which = abs_y value = -1 }
+        multiply_variable = { which = gms_abs_y value = -1 }
     }
 
     # 5. Compute ratio z = min(ax, ay) / max(ax, ay)
-    set_variable = { which = min_val value = abs_x }
-    set_variable = { which = max_val value = abs_y }
-
     if = {
         limit = {
-            check_variable = { which = abs_y value < abs_x }
+            check_variable = { which = gms_abs_y value < gms_abs_x }
         }
-        set_variable = { which = min_val value = abs_y }
-        set_variable = { which = max_val value = abs_x }
+        set_variable = { which = gms_min_val value = gms_abs_y }
+        set_variable = { which = gms_max_val value = gms_abs_x }
+    }
+    else = {
+        set_variable = { which = gms_min_val value = gms_abs_x }
+        set_variable = { which = gms_max_val value = gms_abs_y }
     }
 
     # Guard against division by zero if D == 0
     if = {
         limit = {
-            check_variable = { which = max_val value > 0 }
+            check_variable = { which = gms_max_val value > 0 }
         }
-        set_variable = { which = z_ratio value = min_val }
-        divide_variable = { which = z_ratio value = max_val }
+        set_variable = { which = gms_z_ratio value = gms_min_val }
+        divide_variable = { which = gms_z_ratio value = gms_max_val }
     }
     else = {
-        set_variable = { which = z_ratio value = 0 }
+        set_variable = { which = gms_z_ratio value = 0 }
     }
 
     # 6. Octant polynomial approximation: angle = z * (60.66 - 15.66 * z)
-    set_variable = { which = calc_angle value = 60.66 }
-    set_variable = { which = temp_z value = z_ratio }
-    multiply_variable = { which = temp_z value = 15.66 }
-    subtract_variable = { which = calc_angle value = temp_z }
-    multiply_variable = { which = calc_angle value = z_ratio }
+    set_variable = { which = gms_calc_angle value = 60.66 }
+    set_variable = { which = gms_temp_z value = gms_z_ratio }
+    multiply_variable = { which = gms_temp_z value = 15.66 }
+    subtract_variable = { which = gms_calc_angle value = gms_temp_z }
+    multiply_variable = { which = gms_calc_angle value = gms_z_ratio }
 
     # 7. Unfold octant to first quadrant (0 to 90 deg)
     if = {
         limit = {
-            check_variable = { which = abs_y value > abs_x }
+            check_variable = { which = gms_abs_y value > gms_abs_x }
         }
-        set_variable = { which = temp_90 value = 90 }
-        subtract_variable = { which = temp_90 value = calc_angle }
-        set_variable = { which = calc_angle value = temp_90 }
+        set_variable = { which = gms_temp_90 value = 90 }
+        subtract_variable = { which = gms_temp_90 value = gms_calc_angle }
+        set_variable = { which = gms_calc_angle value = gms_temp_90 }
     }
 
     # 8. Unfold to all four quadrants (-180 to 180 deg, or 0 to 360 deg)
     if = {
         limit = {
-            check_variable = { which = coord_x value < 0 }
+            check_variable = { which = gms_coord_x value < 0 }
         }
-        set_variable = { which = temp_180 value = 180 }
-        subtract_variable = { which = temp_180 value = calc_angle }
-        set_variable = { which = calc_angle value = temp_180 }
+        set_variable = { which = gms_temp_180 value = 180 }
+        subtract_variable = { which = gms_temp_180 value = gms_calc_angle }
+        set_variable = { which = gms_calc_angle value = gms_temp_180 }
     }
 
     if = {
         limit = {
-            check_variable = { which = coord_y value < 0 }
+            check_variable = { which = gms_coord_y value < 0 }
         }
-        multiply_variable = { which = calc_angle value = -1 }
+        multiply_variable = { which = gms_calc_angle value = -1 }
         # Normalize to [0, 360) for spawn_system orientation
-        change_variable = { which = calc_angle value = 360 }
+        change_variable = { which = gms_calc_angle value = 360 }
     }
 
     # 9. Half distance for midpoint spawn
-    set_variable = { which = half_D value = dist_D }
-    divide_variable = { which = half_D value = 2 }
+    set_variable = { which = gms_half_D value = gms_dist_D }
+    divide_variable = { which = gms_half_D value = 2 }
 
     # 10. Spawn the midpoint system
-    event_target:spawned_system = {
+    event_target:gms_spawned_system = {
         move_system = {
             target = prev
-            min_distance = prev.half_D
-            max_distance = prev.half_D
+            min_distance = prev.gms_half_D
+            max_distance = prev.gms_half_D
             min_orientation_angle = prev.calc_angle
             max_orientation_angle = prev.calc_angle
             hyperlane = no
@@ -517,22 +187,22 @@ spawn_midpoint_system = {
     }
 
     # 11. Clean up temporary variables
-    clear_variable = dist_D
-    clear_variable = dist_dx
-    clear_variable = dist_dy
-    clear_variable = two_D_sq
-    clear_variable = coord_x
-    clear_variable = coord_y
-    clear_variable = abs_x
-    clear_variable = abs_y
-    clear_variable = min_val
-    clear_variable = max_val
-    clear_variable = z_ratio
-    clear_variable = calc_angle
-    clear_variable = temp_z
-    clear_variable = temp_90
-    clear_variable = temp_180
-    clear_variable = half_D
+    clear_variable = gms_dist_D
+    clear_variable = gms_dist_dx
+    clear_variable = gms_dist_dy
+    clear_variable = gms_two_D_sq
+    clear_variable = gms_coord_x
+    clear_variable = gms_coord_y
+    clear_variable = gms_abs_x
+    clear_variable = gms_abs_y
+    clear_variable = gms_min_val
+    clear_variable = gms_max_val
+    clear_variable = gms_z_ratio
+    clear_variable = gms_calc_angle
+    clear_variable = gms_temp_z
+    clear_variable = gms_temp_90
+    clear_variable = gms_temp_180
+    clear_variable = gms_half_D
 }
 
 test_spawn_midpoint_system = {
