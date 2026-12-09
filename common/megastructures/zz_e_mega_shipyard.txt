@@ -5,13 +5,6 @@ mega_shipyard_0 = {
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
-	prerequisites = { "tech_mega_shipyard" }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
 	build_time = 1800
 	resources = {
 		category = giga_mega_shipyard
@@ -26,34 +19,38 @@ mega_shipyard_0 = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|utility|RESOURCE|unity|AMOUNT|@giga_mega_unity_cost| }
 		upkeep = { energy = 5 }
 	}
+	
+	prerequisites = { "tech_mega_shipyard" }
 
-	on_build_start = {
-		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 3000 }
-		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
-	}
-	on_build_cancel = {
-		giga_ai_savings_refund = { CATEGORY = utility RESOURCE = alloys }
-		giga_ai_savings_refund = { CATEGORY = utility RESOURCE = unity }
-	}
-
-	potential = {
-		NOT = { has_global_flag = vanilla_shipyard_disabled }
-		OR = {
-			has_global_flag = vanilla_shipyard_capped_u
-			check_variable = {
-				which = giga_current_vanilla_shipyard
-				value < value:giga_vanilla_shipyard_limit
-			}
-		}
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
 	}
 
 	possible = {
 		hidden_trigger = {
 			exists = starbase
 		}
-		custom_tooltip = { fail_text = "requires_inside_border"			is_inside_border = from }
-		custom_tooltip = { fail_text = "requires_surveyed_system"		giga_system_is_surveyed = yes }
-		custom_tooltip = { fail_text = "requires_no_binary_trinary"		giga_is_bitrinary = no }
+		custom_tooltip = {
+			fail_text = "requires_inside_border"
+			is_inside_border = from
+		}
+		custom_tooltip = {
+			fail_text = "requires_surveyed_system"
+			giga_system_is_surveyed = yes
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_black_hole_neutron_star_pulsar"
+			NOT = {
+				is_star_class = sc_black_hole
+				is_star_class = sc_neutron_star
+				is_star_class = sc_pulsar
+			}
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_binary_trinary"
+			giga_is_bitrinary = no
+		}
 		custom_tooltip = {
 			fail_text = "requires_not_capped"
 			from = {
@@ -70,10 +67,28 @@ mega_shipyard_0 = {
 
 	placement_rules = {
 		planet_possible = {
-			custom_tooltip = { fail_text = "must_build_around_star"					is_star = yes }
-			custom_tooltip = { fail_text = "requires_no_existing_megastructure"		planet_has_no_megastructure = yes }
-			custom_tooltip = { fail_text = "requires_no_anomaly"					has_anomaly = no }
-			custom_tooltip = { fail_text = "requires_standard_planet_class"			giga_is_standard_star = yes }
+			custom_tooltip = {
+				fail_text = "requires_no_protostar"
+				NOT = {
+					is_planet_class = pc_protostar
+				}
+			}
+			custom_tooltip = {
+				fail_text = "must_build_around_star"
+				is_star = yes
+			}
+			custom_tooltip = {
+				fail_text = "requires_no_anomaly"
+				NOT = { has_anomaly = yes }
+			}
+			custom_tooltip = {
+				fail_text = "requires_no_existing_megastructure"
+				planet_has_no_megastructure = yes
+			}
+			custom_tooltip = {
+				fail_text = "requires_standard_planet_class"
+				giga_is_standard_star = yes
+			}
 		}
 	}
 
@@ -124,6 +139,26 @@ mega_shipyard_0 = {
 		modifier = { factor = 1.5	from = { is_homicidal = yes } }
 		modifier = { factor = 2		from = { is_at_war = yes } }
 	}
+	
+	on_build_start = {
+		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 3000 }
+		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
+	}
+	on_build_cancel = {
+		giga_ai_savings_refund = { CATEGORY = utility RESOURCE = alloys }
+		giga_ai_savings_refund = { CATEGORY = utility RESOURCE = unity }
+	}
+
+	potential = {
+		NOT = { has_global_flag = vanilla_shipyard_disabled }
+		OR = {
+			has_global_flag = vanilla_shipyard_capped_u
+			check_variable = {
+				which = giga_current_vanilla_shipyard
+				value < value:giga_vanilla_shipyard_limit
+			}
+		}
+	}
 
 	on_build_complete = {
 		from = {
@@ -133,7 +168,12 @@ mega_shipyard_0 = {
 		}
 		fromfrom.planet = {
 			giga_set_has_mega_flag = yes
-			if = { limit = { has_orbital_station = yes } orbital_station = { dismantle = yes } }
+			if = {
+				limit = { has_orbital_station = yes }
+				orbital_station = {
+					dismantle = yes
+				}
+			}
 		}
 	}
 }
@@ -144,17 +184,6 @@ mega_shipyard_1 = {
 	portrait = GFX_megastructure_construction_background
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
-	upgrade_from = { mega_shipyard_0 }
-	prerequisites = { "tech_mega_shipyard" }
-	ship_modifier = { ship_starting_experience_add = 100 }
-	station_modifier = { starbase_shipyard_capacity_add = 5 }
-	country_modifier = { starbase_shipyard_build_speed_mult = 0.33 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
 	build_time = 1800
 	resources = {
 		category = giga_megastructures
@@ -170,13 +199,39 @@ mega_shipyard_1 = {
 		upkeep = { energy = 10 }
 	}
 
+	upgrade_from = {
+		mega_shipyard_0
+	}
+
+	prerequisites = { "tech_mega_shipyard" }
+
+	ship_modifier = {
+		ship_starting_experience_add = 100
+	}
+
+	station_modifier = {
+		starbase_shipyard_capacity_add = 5
+	}
+
+	country_modifier = {
+		starbase_shipyard_build_speed_mult = 0.33
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 10000 }
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
 	}
 
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
-	on_build_complete = { from = { country_event = { id = feda.1 } } }
+	on_build_complete = {
+		from = { country_event = { id = feda.1 } }
+	}
 }
 
 mega_shipyard_2 = {
@@ -185,17 +240,6 @@ mega_shipyard_2 = {
 	portrait = GFX_megastructure_construction_background
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
-	upgrade_from = { mega_shipyard_1 }
-	prerequisites = { "tech_mega_shipyard" }
-	ship_modifier = { ship_starting_experience_add = 100 }
-	station_modifier = { starbase_shipyard_capacity_add = 10 }
-	country_modifier = { starbase_shipyard_build_speed_mult = 0.67 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
 	build_time = 1800
 	resources = {
 		category = giga_megastructures
@@ -211,13 +255,39 @@ mega_shipyard_2 = {
 		upkeep = { energy = 20 }
 	}
 
+	upgrade_from = {
+		mega_shipyard_1
+	}
+
+	prerequisites = { "tech_mega_shipyard" }
+
+	ship_modifier = {
+		ship_starting_experience_add = 100
+	}
+
+	station_modifier = {
+		starbase_shipyard_capacity_add = 10
+	}
+
+	country_modifier = {
+		starbase_shipyard_build_speed_mult = 0.67
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 10000 }
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
 	}
 
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
-	on_build_complete = { from = { country_event = { id = feda.2 } } }
+	on_build_complete = {
+		from = { country_event = { id = feda.2 } }
+	}
 }
 
 mega_shipyard_3 = {
@@ -226,18 +296,6 @@ mega_shipyard_3 = {
 	portrait = "GFX_megastructure_mega_shipyard_background"
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
-	upgrade_from = { mega_shipyard_2 }
-	prerequisites = { "tech_mega_shipyard" }
-	show_prereqs = yes
-	ship_modifier = { ship_starting_experience_add = 100 }
-	station_modifier = { starbase_shipyard_capacity_add = 20 }
-	country_modifier = { starbase_shipyard_build_speed_mult = 1 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
 	build_time = 1800
 	resources = {
 		category = giga_megastructures
@@ -253,6 +311,31 @@ mega_shipyard_3 = {
 		upkeep = { energy = 40 }
 	}
 
+	upgrade_from = {
+		mega_shipyard_2
+	}
+
+	prerequisites = { "tech_mega_shipyard" }
+	show_prereqs = yes
+
+	ship_modifier = {
+		ship_starting_experience_add = 100
+	}
+
+	station_modifier = {
+		starbase_shipyard_capacity_add = 20
+	}
+
+	country_modifier = {
+		starbase_shipyard_build_speed_mult = 1
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 10000 }
 		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
@@ -264,6 +347,7 @@ mega_shipyard_3 = {
 		from = {
 			set_country_flag = has_built_or_repaired_megastructure
 			country_event = { id = feda.3 }
+			country_event = { id = focus.665 }
 		}
 	}
 }
@@ -276,6 +360,8 @@ mega_shipyard_ruined = {
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
+	upgrade_from = {
+	}
 	potential = { always = no }
 	resources = { category = giga_megastructures }
 	
@@ -294,16 +380,6 @@ mega_shipyard_restored = {
 	portrait = "GFX_megastructure_mega_shipyard_background"
 	place_entity_on_planet_plane = no
 	entity_offset = { x = -27 y = -27 }
-	upgrade_from = { mega_shipyard_ruined }
-	ship_modifier = { ship_starting_experience_add = 100 }
-	station_modifier = { starbase_shipyard_capacity_add = 20 }
-	country_modifier = { starbase_shipyard_build_speed_mult = 1 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
 	build_time = 3600
 	resources = {
 		category = giga_megastructures
@@ -319,16 +395,42 @@ mega_shipyard_restored = {
 		upkeep = { energy = 40 }
 	}
 
-	on_build_start = {
-		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 10000 }
-		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
-		fromfrom = { set_graphical_culture = root.from }
+	upgrade_from = {
+		mega_shipyard_ruined
 	}
 
 	possible = {
 		exists = from
 		from = { has_technology = tech_mega_engineering }
 	}
+
+	ship_modifier = {
+		ship_starting_experience_add = 100
+	}
+
+	station_modifier = {
+		starbase_shipyard_capacity_add = 20
+	}
+
+	country_modifier = {
+		starbase_shipyard_build_speed_mult = 1
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+
+	on_build_start = {
+		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = alloys AMOUNT = 10000 }
+		giga_ai_savings_withdraw = { CATEGORY = utility RESOURCE = unity  AMOUNT = @giga_mega_unity_cost }
+		fromfrom = {
+			set_graphical_culture = root.from
+		}
+	}
+
+
 
 	ai_weight = { factor = value:giga_ai_base_repairs } # If we can build it, we will build it
 	on_build_complete = {
@@ -337,6 +439,7 @@ mega_shipyard_restored = {
 		from = {
 			set_country_flag = has_built_or_repaired_megastructure
 			country_event = { id = feda.6 }
+			country_event = { id = focus.665 }
 		}
 		fromfrom.planet = {
 			giga_set_has_mega_flag = yes

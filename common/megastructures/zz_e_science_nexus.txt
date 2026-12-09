@@ -1,17 +1,18 @@
+@stage_1_research_bonus	= 100
+@stage_2_research_bonus	= 200
+@stage_3_research_bonus	= 300
+@stage_4_research_bonus	= 350
+@entity_x				= 0
+@entity_y				= -20
+
+
 think_tank_0 = {
 	entity = "construction_platform_entity"
 	construction_entity = "construction_platform_entity"
 	# construction_blocks_and_blocked_by = none # BLOCKING TEST
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	prerequisites = { "tech_science_nexus" }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
+	entity_offset = { x = @entity_x y = @entity_y }
 	build_time = 1800
 	resources = {
 		category = giga_science_nexus
@@ -26,14 +27,12 @@ think_tank_0 = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|important|RESOURCE|unity|AMOUNT|@giga_big_mega_start_unity_cost| }
 		upkeep = { energy = 5 }
 	}
+	
+	prerequisites = { "tech_science_nexus" }
 
-	on_build_start = {
-		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 5000 }
-		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_start_unity_cost }
-	}
-	on_build_cancel = {
-		giga_ai_savings_refund = { CATEGORY = important RESOURCE = alloys }
-		giga_ai_savings_refund = { CATEGORY = important RESOURCE = unity }
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
 	}
 
 	potential = {
@@ -51,8 +50,14 @@ think_tank_0 = {
 		hidden_trigger = {
 			exists = starbase
 		}
-		custom_tooltip = { fail_text = "requires_inside_border"						is_inside_border = from }
-		custom_tooltip = { fail_text = "requires_surveyed_system"					giga_system_is_surveyed = yes }
+		custom_tooltip = {
+			fail_text = "requires_inside_border"
+			is_inside_border = from
+		}
+		custom_tooltip = {
+			fail_text = "requires_surveyed_system"
+			giga_system_is_surveyed = yes
+		}
 		custom_tooltip = {
 			fail_text = "requires_not_capped"
 			from = {
@@ -69,15 +74,41 @@ think_tank_0 = {
 
 	placement_rules = {
 		planet_possible = {
-			custom_tooltip = { fail_text = "requires_survey_not_habitable"		is_surveyed = { who = prev.from status = yes } is_planet_habitable = no }
-			custom_tooltip = { fail_text = "requires_no_anomaly"				has_anomaly = no }
-			custom_tooltip = { fail_text = "requires_no_existing_megastructure"	planet_has_no_megastructure = yes }
-			custom_tooltip = { fail_text = "requires_not_star"					is_star = no }
+			custom_tooltip = {
+				fail_text = "requires_survey_not_habitable"
+				is_surveyed = {			# prevent leaking habitability information
+					who = prev.from
+					status = yes
+				}
+				colonizable_planet = no
+				}
+			custom_tooltip = {
+				fail_text = "requires_no_anomaly"
+				NOT = { has_anomaly = yes }
+			}
+			custom_tooltip = {
+				fail_text = "requires_not_minor_planetary_body"
+				NOR = {
+					is_asteroid = yes
+					is_moon = yes
+				}
+			}
+			custom_tooltip = {
+				fail_text = "requires_not_star"
+				is_star = no
+			}
 			custom_tooltip = {
 				fail_text = "requires_not_astral_scar"
 				is_astral_scar = no
 			}
-			custom_tooltip = { fail_text = "requires_not_ring_world"			is_ringworld = no }
+			custom_tooltip = {
+				fail_text = "requires_not_ring_world"
+				is_ringworld = no
+			}
+			custom_tooltip = {
+				fail_text = "requires_no_existing_megastructure"
+				planet_has_no_megastructure = yes
+			}
 		}
 	}
 
@@ -159,6 +190,15 @@ think_tank_0 = {
 		mult = value:giga_ai_materialist_plus
 	}
 
+	on_build_start = {
+		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 5000 }
+		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_start_unity_cost }
+	}
+	on_build_cancel = {
+		giga_ai_savings_refund = { CATEGORY = important RESOURCE = alloys }
+		giga_ai_savings_refund = { CATEGORY = important RESOURCE = unity }
+	}
+
 	on_build_complete = {
 		set_star_flag = think_tank_built
 		from = {
@@ -177,16 +217,7 @@ think_tank_1 = {
 	construction_entity = "thinktank_phase_01_entity"
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	upgrade_from = { think_tank_0 }
-	prerequisites = { "tech_science_nexus" }
-	country_modifier = { all_technology_research_speed = 0.05 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
+	entity_offset = { x = @entity_x y = @entity_y }
 	build_time = 3600
 	resources = {
 		category = giga_megastructures
@@ -201,13 +232,29 @@ think_tank_1 = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|important|RESOURCE|unity|AMOUNT|@giga_big_mega_unity_cost| }
 		upkeep = { energy = 25 }
 		produces = {
-			society_research = 100
-			engineering_research = 100
-			physics_research = 100
+			society_research = @stage_1_research_bonus
+			engineering_research = @stage_1_research_bonus
+			physics_research = @stage_1_research_bonus
 		}
 	}
+	
 	station_modifier = {
 		ideological_push_mult = 0.05
+	}
+	
+	upgrade_from = {
+		think_tank_0
+	}
+
+	prerequisites = { "tech_science_nexus" }
+
+	country_modifier = {
+		all_technology_research_speed = 0.05
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
 	}
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 15000 }
@@ -221,16 +268,7 @@ think_tank_2 = {
 	construction_entity = "thinktank_phase_02_entity"
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	upgrade_from = { think_tank_1 }
-	prerequisites = { "tech_science_nexus" }
-	country_modifier = { all_technology_research_speed = 0.10 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
+	entity_offset = { x = @entity_x y = @entity_y }
 	build_time = 3600
 	resources = {
 		category = giga_megastructures
@@ -245,14 +283,30 @@ think_tank_2 = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|important|RESOURCE|unity|AMOUNT|@giga_big_mega_unity_cost| }
 		upkeep = { energy = 50 }
 		produces = {
-			society_research = 200
-			engineering_research = 200
-			physics_research = 200
+			society_research = @stage_2_research_bonus
+			engineering_research = @stage_2_research_bonus
+			physics_research = @stage_2_research_bonus
 		}
 	}
 	station_modifier = {
 		ideological_push_mult = 0.1
 	}
+
+	upgrade_from = {
+		think_tank_1
+	}
+
+	prerequisites = { "tech_science_nexus" }
+	
+	country_modifier = {
+		all_technology_research_speed = 0.10
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 15000 }
 		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_unity_cost }
@@ -265,17 +319,7 @@ think_tank_3 = {
 	construction_entity = "thinktank_phase_03_entity"
 	portrait = "GFX_megastructure_think_tank_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	upgrade_from = { think_tank_2 }
-	prerequisites = { "tech_science_nexus" }
-	show_prereqs = yes
-	country_modifier = { all_technology_research_speed = 0.15 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
+	entity_offset = { x = @entity_x y = @entity_y }
 	build_time = 3600
 	resources = {
 		category = giga_megastructures
@@ -290,21 +334,44 @@ think_tank_3 = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|important|RESOURCE|unity|AMOUNT|@giga_big_mega_unity_cost| }
 		upkeep = { energy = 75 }
 		produces = {
-			society_research = 300
-			engineering_research = 300
-			physics_research = 300
+			society_research = @stage_3_research_bonus
+			engineering_research = @stage_3_research_bonus
+			physics_research = @stage_3_research_bonus
 		}
 	}
+
 	station_modifier = {
 		ideological_push_mult = 0.15
 	}
+
+		upgrade_from = {
+		think_tank_2
+	}
+
+	on_build_complete = {
+		from = {
+			set_country_flag = has_built_or_repaired_megastructure
+		}
+	}
+
+	prerequisites = { "tech_science_nexus" }
+	show_prereqs = yes
+	
+	country_modifier = {
+		all_technology_research_speed = 0.15
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
 	on_build_start = {
 		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 15000 }
 		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_unity_cost }
 	}
 
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
-	on_build_complete = { from = { set_country_flag = has_built_or_repaired_megastructure } }
 }
 
 #Leader sacrifice boosted
@@ -313,31 +380,46 @@ think_tank_4 = {
 	construction_entity = "thinktank_phase_03_entity"
 	portrait = "GFX_megastructure_think_tank_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	upgrade_from = { think_tank_3 }
+	entity_offset = { x = @entity_x y = @entity_y }
+	build_time = 20
+	resources = {
+		category = giga_megastructures
+		upkeep = { energy = 100 }
+		produces = {
+			society_research = @stage_4_research_bonus
+			engineering_research = @stage_4_research_bonus
+			physics_research = @stage_4_research_bonus
+		}
+	}
+	upgrade_from = {
+		think_tank_3
+	}
+
+	station_modifier = {
+		ideological_push_mult = 0.2
+	}
+
+	on_build_complete = {
+		from = {
+			set_country_flag = has_built_or_repaired_megastructure
+		}
+	}
+
 	prerequisites = { "tech_science_nexus" }
+
+	# used from script only
 	upgrade_desc = hide
 	potential = { always = no }
-	country_modifier = { all_technology_research_speed = 0.15 }
+
+	country_modifier = {
+		all_technology_research_speed = 0.15
+	}
 
 	outliner_trigger = {
 		exists = owner
 		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
 	}
 	
-	build_time = 20
-	resources = {
-		category = giga_megastructures
-		upkeep = { energy = 100 }
-		produces = {
-			society_research = 350
-			engineering_research = 350
-			physics_research = 350
-		}
-	}
-	station_modifier = {
-		ideological_push_mult = 0.2
-	}
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
 }
 
@@ -347,7 +429,7 @@ think_tank_ruined = {
 	entity = "think_tank_destroyed_01_entity"
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
+	entity_offset = { x = @entity_x y = @entity_y }
 	potential = { always = no }
 	resources = { category = giga_megastructures }
 	
@@ -365,15 +447,7 @@ think_tank_restored = {
 	construction_entity = "thinktank_phase_03_entity"
 	portrait = "GFX_megastructure_think_tank_background"
 	place_entity_on_planet_plane = no
-	entity_offset = { x = 0 y = -20 }
-	upgrade_from = { think_tank_ruined }
-	country_modifier = { all_technology_research_speed = 0.15 }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
+	entity_offset = { x = @entity_x y = @entity_y }
 	build_time = 4800
 	resources = {
 		category = giga_megastructures
@@ -388,21 +462,37 @@ think_tank_restored = {
 		cost = { unity = -1 multiplier = value:giga_ai_savings_cost|CATEGORY|important|RESOURCE|unity|AMOUNT|@giga_big_mega_repair_unity_cost| }
 		upkeep = { energy = 75 }
 		produces = {
-			society_research = 300
-			engineering_research = 300
-			physics_research = 300
+			society_research = @stage_3_research_bonus
+			engineering_research = @stage_3_research_bonus
+			physics_research = @stage_3_research_bonus
 		}
 	}
 
-	on_build_start = {
-		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 15000 }
-		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_repair_unity_cost }
-		fromfrom = { set_graphical_culture = root.from }
+	upgrade_from = {
+		think_tank_ruined
 	}
 
 	possible = {
 		exists = from
 		from = { has_technology = tech_mega_engineering }
+	}
+
+	country_modifier = {
+		all_technology_research_speed = 0.15
+	}
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+
+	on_build_start = {
+		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = alloys AMOUNT = 15000 }
+		giga_ai_savings_withdraw = { CATEGORY = important RESOURCE = unity  AMOUNT = @giga_big_mega_repair_unity_cost }
+		fromfrom = {
+			set_graphical_culture = root.from
+		}
 	}
 
 	ai_weight = { factor = value:giga_ai_base_repairs } # If we can build it, we will build it
