@@ -1,4 +1,4 @@
-version="3.41.6"
+version="3.41.7"
 tags={
 	"Gameplay"
 }
