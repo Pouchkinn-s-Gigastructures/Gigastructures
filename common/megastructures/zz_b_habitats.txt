@@ -4,12 +4,6 @@
 @central_orbital_alloy_cost = 1500
 @central_orbital_influence_cost = 200
 
-@major_orbital_build_time = 720
-@major_orbital_alloy_cost = 200
-
-@minor_orbital_build_time = 180
-@minor_orbital_alloy_cost = 50
-
 # Habitat Central Complex
 habitat_central_complex = {
     entity = "habitat_phase_03_entity"
@@ -62,7 +56,9 @@ habitat_central_complex = {
     }
 
     possible = {
-        hidden_trigger = { exists = starbase }
+		hidden_trigger = {
+			exists = starbase
+		}
         custom_tooltip = {
             fail_text = "requires_inside_border"
             is_inside_border = from
@@ -81,6 +77,14 @@ habitat_central_complex = {
                 }
             }
         }
+		custom_tooltip = {
+			fail_text = "requires_no_existing_megastructure"
+			NOT = {
+				any_system_megastructure = {
+					is_megastructure_type = ring_world_ruined
+				}
+			}
+		}
         custom_tooltip = {
             fail_text = "requires_no_orbital_debris"
             NOT = {
@@ -143,10 +147,7 @@ habitat_central_complex = {
                     is_planet_class = pc_cosmogenesis_world
                 }
             }
-            custom_tooltip = {
-				fail_text = "requires_not_astral_scar"
-				is_astral_scar = no
-			}
+
             # balance for habitats
             custom_tooltip = {
                 fail_text = "requires_not_minor_planetary_body"
@@ -155,6 +156,10 @@ habitat_central_complex = {
                     is_moon = yes
                 }
             }
+			custom_tooltip = {
+				fail_text = "requires_not_astral_scar"
+				is_astral_scar = no
+			}
             custom_tooltip = {
                 fail_text = "requires_not_solarpunk"
                 NOT = {
@@ -271,6 +276,7 @@ habitat_central_complex = {
                 DISTANCE = 9.899
             }
         }
+
         fromfrom.solar_system = {
             set_star_flag = has_habitat
         }
@@ -278,9 +284,7 @@ habitat_central_complex = {
             save_event_target_as = habitat_owner
         }
         remove_megastructure = fromfrom
-        from = {
-            country_event = { id = megastructures.10 }
-        }
+		from = { country_event = { id = megastructures.10 } }
     }
 }
 
@@ -351,40 +355,29 @@ habitat_central_complex_restored = {
                 save_event_target_as = target_planet
             }
         }
-        spawn_planet = {
-            class = "pc_habitat"
-            location = event_target:target_planet
-            orbit_location = yes
-            orbit_angle_offset = 135
-            orbit_distance_offset = 9.899
-            size = 6
-            has_ring = no
-
-            init_effect = {
-                set_name = {
-                    key = HABITAT_PLANET_NAME
-                    variable_string = "[FROM.from.solar_system.GetName]"
-                }
-                set_planet_entity = {
-                    entity = "habitat_phase_03_entity"
-                    graphical_culture = fromfrom
-                }
-                set_surveyed = {
-                    surveyed = yes
-                    surveyor = FROM
-                }
-                set_all_comms_surveyed = yes
-                clear_blockers = yes
-
-                set_carrier_flag = megastructure
-                set_carrier_flag = habitat
-                set_carrier_flag = habitat_level_1
-                save_event_target_as = target_habitat
+		if = {
+			limit = {
+				event_target:target_planet = {
+					is_star = yes
+				}
+			}
+			spawn_habitat_effect = {
+				HABITAT_OWNER = from
+				TARGET_PLANET = event_target:target_planet
+				DISTANCE = 19.798
+			}
+		}
+		else = {
+			spawn_habitat_effect = {
+				HABITAT_OWNER = from
+				TARGET_PLANET = event_target:target_planet
+				DISTANCE = 9.899
             }
         }
         fromfrom.solar_system = {
             set_star_flag = has_habitat
         }
+
         from = {
             save_event_target_as = habitat_owner
         }
@@ -397,5 +390,16 @@ habitat_central_complex_restored = {
         }
         remove_megastructure = fromfrom
         from = { country_event = { id = megastructures.10 } }
+        # Fixing the name for the adSalivul habitat
+		if = {
+			limit = {
+				solar_system = {
+					has_star_flag = adSalivul_system
+				}
+			}
+			event_target:target_habitat = {
+				set_name = NAME_Patriotic_Institute_of_Exalted_Benevolence
+			}
+		}
     }
 }
