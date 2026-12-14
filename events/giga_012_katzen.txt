@@ -716,8 +716,10 @@ country_event = {
 			}
 		}
 		every_owned_fleet = {
-			leader = { unassign_leader = this } #So Douclaw doesn't die
-			delete_fleet = this
+			delete_fleet = {
+				target = this
+				kill_leader = no #So Douclaw doesn't die
+			}
 		}
 		# TODO Change the moon fleets spawning
 
@@ -7514,7 +7516,7 @@ country_event = {
 	immediate = {
 		every_country = {
 			limit = { is_ai = no }
-			country_event = { id = giga_katzen.8001 }
+			country_event = { id = giga_katzen.8001 } #notification
 		}
 		set_global_flag = galcom_kaiser_crusade
 		every_war = {
@@ -7526,27 +7528,27 @@ country_event = {
 				any_war_participant = {
 					giga_is_standard_country_type = yes
 					is_galactic_community_member = yes
-					NOR = {
-						has_country_flag = allied_to_kaiser
-					}
+					NOT = { has_country_flag = allied_to_kaiser }
 					katzen_vassal = no
 				}
-				NOT = { any_war_participant = { is_galactic_community_member = no } }
-				NOT = { any_war_participant = { giga_is_standard_country_type = no } }
-				NOT = { any_war_participant = { is_crisis_faction = yes } }
-				NOT = { any_war_participant = { is_player_crisis = yes } }
+				NOR = {
+					any_war_participant = { is_galactic_community_member = no }
+					any_war_participant = { giga_is_standard_country_type = no }
+					any_war_participant = { is_crisis_faction = yes }
+					any_war_participant = { is_player_crisis = yes }
+					any_war_participant = { has_origin = origin_endbringers }
+				}
 			}
 			end_war_effect = yes
 		}
 		random_country = {
 			limit = {
 				is_ai = no
-				NOT = { is_at_war_with = event_target:flusion_primitives_country }
+				is_subject = no
 				giga_is_standard_country_type = yes
 				NOR = {
 					is_at_war_with = event_target:flusion_primitives_country
 					has_country_flag = allied_to_kaiser
-					is_subject = yes
 				}
 				katzen_vassal = no
 				is_galactic_community_member = yes
@@ -7565,10 +7567,9 @@ country_event = {
 		}
 		every_country = {
 			limit = {
-				NOT = { is_country = event_target:kaiser_crusade_war_leader }
-				NOT = { is_at_war_with = event_target:flusion_primitives_country }
 				giga_is_standard_country_type = yes
 				NOR = {
+					is_country = event_target:kaiser_crusade_war_leader
 					is_at_war_with = event_target:flusion_primitives_country
 					has_country_flag = allied_to_kaiser
 				}
@@ -14549,7 +14550,7 @@ planet_event = {
 
 			else_if = { #amenities shortage! Build theatres
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
+					has_free_slot_for_building = building_katzen_theater
 					free_amenities < 500
 				}
 				add_building = building_katzen_theater
@@ -14557,7 +14558,7 @@ planet_event = {
 
 			else_if = { #shield generator for Siegfrieds
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
+					has_free_slot_for_building = building_planetary_shield_generator
 					NOT = { has_building = building_planetary_shield_generator }
 					has_carrier_flag = katzen_world_fortress
 					check_variable = { which = years_of_kaiser_rule value > 4 }
@@ -14850,8 +14851,21 @@ planet_event = {
 
 			else_if = { #build relevant building type
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
 					free_jobs < 500 #higher threshold than to make districts so that buildings actually spawn before districts cap out
+					OR = {
+						AND = {
+							has_carrier_flag = katzen_world_forge
+							has_free_slot_for_building = building_katzen_foundry
+						}
+						AND = {
+							has_carrier_flag = katzen_world_research
+							has_free_slot_for_building = building_katzen_science
+						}
+						AND = {
+							has_carrier_flag = katzen_world_fortress
+							has_free_slot_for_building = building_fortress
+						}
+					}
 				}
 				switch = {
 					trigger = has_carrier_flag
