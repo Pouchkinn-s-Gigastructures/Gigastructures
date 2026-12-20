@@ -716,109 +716,16 @@ country_event = {
 			}
 		}
 		every_owned_fleet = {
-			leader = { unassign_leader = this } #So Douclaw doesn't die
-			delete_fleet = this
+			delete_fleet = {
+				target = this
+				kill_leader = no #So Douclaw doesn't die
+			}
 		}
 		# TODO Change the moon fleets spawning
 
 		########################
 		# INITIAL FLEET SPAWNS #
 		########################
-		# if = {
-		# 	limit = {
-		# 		has_global_flag = katzenartig_improbable
-		# 	} #improbable buff
-		# 	create_fleet = { #Spawn the cooler attack moon and an escort fleet.
-		# 		name = "Kaiser's Boundless Will"
-		# 		settings = {
-		# 			spawn_debris = no
-		# 			can_upgrade = no
-		# 			can_change_composition = no # no
-		# 			uses_naval_capacity = yes
-		# 			is_boss = yes
-		# 			can_change_leader = no
-		# 		}
-		# 		effect = {
-		# 			set_owner = event_target:flusion_primitives_country
-		# 			create_ship = {
-		# 				name =  "Kaiser Moon of Infinite Improbability"
-		# 				design = "Improbable Kaiser Moon"
-		# 				upgradable = no
-		# 				effect = {
-		# 					set_ship_flag = kaiser_moon_ship
-		# 					save_global_event_target_as = target_kaiser_moon_ship
-		# 				}
-		# 			}
-		# 			assign_leader = event_target:flusion_douclaw
-		# 			set_location = event_target:gigaflusion
-		# 			set_fleet_stance = aggressive
-		# 		}
-		# 	}
-		# }
-		# else_if = {
-		# 	limit = {
-		# 		has_global_flag = katzenartig_stellarite
-		# 	} #stellarite buff
-		# 	create_fleet = { #Spawn the cooler attack moon and an escort fleet.
-		# 		name = "Kaiser's Undying Will"
-		# 		settings = {
-		# 			spawn_debris = no
-		# 			can_upgrade = no
-		# 			can_change_composition = yes # no
-		# 			uses_naval_capacity = yes
-		# 			is_boss = yes
-		# 			can_change_leader = no
-		# 		}
-		# 		effect = {
-		# 			set_owner = event_target:flusion_primitives_country
-		# 			create_ship = {
-		# 				name = "Stellarite Kaiser Moon"
-		# 				design = "Stellarite Kaiser Moon"
-		# 				upgradable = no
-		# 				effect = {
-		# 					set_ship_flag = kaiser_moon_ship
-		# 					save_global_event_target_as = target_kaiser_moon_ship
-		# 				}
-		# 			}
-		# 			assign_leader = event_target:flusion_douclaw
-		# 			set_location = event_target:gigaflusion
-		# 			set_fleet_stance = aggressive
-		# 		}
-		# 	}
-		# }
-		# else_if = {
-		# 	limit = {
-		# 		NOR = {
-		# 			has_global_flag = katzenartig_stellarite
-		# 			has_global_flag = katzenartig_improbable
-		# 		}
-		# 	}
-		# 	create_fleet = { #Spawn the cooler attack moon and an escort fleet.
-		# 		name = "Kaiservorherrschaft"
-		# 		settings = {
-		# 			spawn_debris = no
-		# 			can_upgrade = no
-		# 			can_change_composition = yes # no Its a surprise tool that will help us later
-		# 			uses_naval_capacity = yes
-		# 		}
-		# 		effect = {
-		# 			set_owner = event_target:flusion_primitives_country
-		# 			create_ship = {
-		# 				name = "Kaiservorherrschaft"
-		# 				design = "Kaiser Moon"
-		# 				upgradable = no
-		# 				effect = {
-		# 					set_ship_flag = kaiser_moon_ship
-		# 					save_global_event_target_as = target_kaiser_moon_ship
-		# 				}
-		# 			}
-		# 			assign_leader = event_target:flusion_douclaw
-		# 			set_location = event_target:gigaflusion
-		# 			set_fleet_stance = aggressive
-		# 		}
-		# 	}
-		# }
-
 		create_fleet = { #Spawn the cooler attack moon and an escort fleet.
 			name = "Kaiservorherrschaft"
 			settings = {
@@ -6380,6 +6287,19 @@ country_event = { #Manage war forges and the Kaiser's eco
 		update_katzen_tech_level_buffs = yes
 		update_katzen_tech_level_display = yes
 
+		#this line should go before recounting katzen_chain.2
+		set_variable = {
+			which = "kaiser_ehof_count"
+			value = 0
+		}
+		every_owned_megastructure = {
+			limit = { is_megastructure_type = kaiser_ehof_1 }
+			change_variable = {
+				which = "kaiser_ehof_count"
+				value = 1
+			}
+		}
+
 		#manually update displays of variables in the sitlog because 4.4 broke automatic updates :(
 		every_playable_country = {
 			limit = {
@@ -6468,17 +6388,6 @@ country_event = { #Manage war forges and the Kaiser's eco
 		# repeat pulse
 		country_event = { id = giga_katzen.030 days = 30 }
 
-		set_variable = {
-			which = "kaiser_ehof_count"
-			value = 0
-		}
-		every_owned_megastructure = {
-			limit = { is_megastructure_type = kaiser_ehof_1 }
-			change_variable = {
-				which = "kaiser_ehof_count"
-				value = 1
-			}
-		}
 		#remove attachés from nations at war with kaiser
 		every_playable_country = {
 			limit = {
@@ -6576,24 +6485,21 @@ country_event = { #Manage war forges and the Kaiser's eco
 			}
 			country_event = { id = giga_katzen.3015 days = 20 } #katzen admirals defect
 		}
-		every_country = { #sets Kaiser as neutral with non-genocidals if opinion is unset
+		every_country = { #sets Kaiser opinion if not already set
 			limit = {
 				NOT = { is_variable_set = kaiser_opinion }
-				is_homicidal = no
 			}
+			if = {
+				limit = {
+					is_homicidal = no #neutral with non-genocidals
+				}
 			set_variable = {
-				which = kaiser_opinion
+				which = 	kaiser_opinion
 				value = 0 #Indifferent
 			}
-
-		}
-		every_country = { #sets Kaiser as unhappy with genocidals if opinion is unset
-			limit = {
-				NOT = { is_variable_set = kaiser_opinion }
-				is_homicidal = yes
 			}
-			set_variable = {
-				which = kaiser_opinion
+			else = { #unhappy with genocidals
+				kaiser_opinion
 				value = -30 #Terse
 			}
 		}
@@ -6646,27 +6552,14 @@ country_event = { #Manage war forges and the Kaiser's eco
 			}
 			remove_country_flag = found_war_forge_target
 		}
-		every_megastructure = { #Delete any katzen war forges in construction in systems with hostile ships
+		every_megastructure = { #Delete any katzen war forges/EHOFs in construction in systems with ONLY hostile ships
 			limit = {
-				is_megastructure_type = katzen_forge_0
-				solar_system = {
-					any_fleet_in_system = { #no hostiles
-						controller = {
-							OR = {
-								is_at_war_with = event_target:flusion_primitives_country
-								is_hostile = event_target:flusion_primitives_country
-							}
-						}
-					}
+				OR = {
+					is_megastructure_type = katzen_forge_0
+					is_megastructure_type = kaiser_ehof_0
 				}
-			}
-			remove_megastructure = THIS
-		}
-		every_megastructure = { #Delete any finished war forges in system with ONLY hostile ships
-			limit = {
-				is_megastructure_type = katzen_forge_1
 				solar_system = {
-					any_fleet_in_system = { #no hostiles
+					any_fleet_in_system = { #hostile presence
 						controller = {
 							OR = {
 								is_at_war_with = event_target:flusion_primitives_country
@@ -6676,12 +6569,42 @@ country_event = { #Manage war forges and the Kaiser's eco
 					}
 					NOT = { #No katzens
 						any_fleet_in_system = {
-							owner = { is_country_type = katzenartig_imperium }
+							owner = {
+								OR = {
+									is_country_type = katzenartig_imperium
+									katzen_vassal = yes
+									has_country_flag = allied_to_kaiser #these should be fighting alongside the Kaiser
+								}
+							}
 						}
 					}
-					# space_owner = { #Doesn't own it
-					# 	NOT = { is_country_type = katzenartig_imperium }
-					# }
+				}
+			}
+			remove_megastructure = THIS
+		}
+		every_megastructure = { #Delete any finished war forges in systems with ONLY hostile ships
+			limit = {
+				is_megastructure_type = katzen_forge_1
+				solar_system = {
+					any_fleet_in_system = { #hostile presence
+						controller = {
+							OR = {
+								is_at_war_with = event_target:flusion_primitives_country
+								is_hostile = event_target:flusion_primitives_country
+							}
+						}
+					}
+					NOT = { #No katzens
+						any_fleet_in_system = {
+							owner = {
+								OR = {
+									is_country_type = katzenartig_imperium
+									katzen_vassal = yes
+									has_country_flag = allied_to_kaiser #these should be fighting alongside the Kaiser
+								}
+							}
+						}
+					}
 				}
 			}
 			remove_megastructure = THIS
@@ -6695,27 +6618,11 @@ country_event = { #Manage war forges and the Kaiser's eco
 				starbase = { fleet = { if = { limit = { has_modifier = warforge_detection } remove_modifier = warforge_detection } } }
 			}
 		}
-		every_megastructure = { #Delete any katzen EHOFS in construction in systems with hostile ships
-			limit = {
-				is_megastructure_type = kaiser_ehof_0
-				solar_system = {
-					any_fleet_in_system = { #no hostiles
-						controller = {
-							OR = {
-								is_at_war_with = event_target:flusion_primitives_country
-								is_hostile = event_target:flusion_primitives_country
-							}
-						}
-					}
-				}
-			}
-			remove_megastructure = THIS
-		}
-		every_megastructure = { #Delete any finished EHOFs in system with ONLY hostile ships
+		every_megastructure = { #Delete any finished EHOFs in system with ONLY hostile ships, or unowned systems
 			limit = {
 				is_megastructure_type = kaiser_ehof_1
 				solar_system = {
-					any_fleet_in_system = { #no hostiles
+					any_fleet_in_system = { #hostile presence
 						controller = {
 							OR = {
 								is_at_war_with = event_target:flusion_primitives_country
@@ -6726,7 +6633,11 @@ country_event = { #Manage war forges and the Kaiser's eco
 					NOT = { #No katzens
 						any_fleet_in_system = {
 							owner = {
-								is_country_type = katzenartig_imperium
+								OR = {
+									is_country_type = katzenartig_imperium
+									katzen_vassal = yes
+									has_country_flag = allied_to_kaiser #these should be fighting alongside the Kaiser
+								}
 							}
 						}
 					}
@@ -6748,14 +6659,14 @@ country_event = { #Manage war forges and the Kaiser's eco
 				save_event_target_as = ehof_destroyed_system
 				remove_star_flag = has_kaiser_ehof
 			}
-			space_owner = { country_event = { id = giga_katehof.006 } }
+			space_owner = { country_event = { id = giga_katehof.006 } } #capturer of system - this event must trigger for AI too
 		}
-		every_megastructure = { #Delete any in building kaiser moons in system with ONLY hostile ships
+		every_megastructure = { #Delete any in building kaiser moons in system with ONLY hostile ships, or unowned systems
 			limit = {
 				is_megastructure_type = kaiser_moon_1
 				owner = { is_country_type = katzenartig_imperium }
 				solar_system = {
-					any_fleet_in_system = { #no hostiles
+					any_fleet_in_system = { #hostile presence
 						controller = {
 							OR = {
 								is_at_war_with = event_target:flusion_primitives_country
@@ -6766,7 +6677,11 @@ country_event = { #Manage war forges and the Kaiser's eco
 					NOT = { #No katzens
 						any_fleet_in_system = {
 							owner = {
-								is_country_type = katzenartig_imperium
+								OR = {
+									is_country_type = katzenartig_imperium
+									katzen_vassal = yes
+									has_country_flag = allied_to_kaiser #these should be fighting alongside the Kaiser
+								}
 							}
 						}
 					}
@@ -6796,20 +6711,9 @@ country_event = { #Manage war forges and the Kaiser's eco
 				value = value:kaiser_size #1% of systems owned (including vassals), or 2 colonies or 10,000 pops (excluding vassals) is 1 score
 			}
 
-			if = {
-				limit = {
-					NOT = { is_variable_set = kaiser_months_present }
-				}
-				set_variable = {
-					which = kaiser_months_present
-					value = 0
-				}
-			}
-			else = {
-				change_variable = {
-					which = kaiser_months_present
-					value = 1
-				}
+			set_or_change_variable = {
+				which = kaiser_months_present
+				value = 1
 			}
 			set_variable = {
 				which = kaiser_consolidation_trigger
@@ -7358,18 +7262,18 @@ country_event = { #every 8-12 years, Kaiser randomly declares war on an AI and r
 						}
 					}
 					20 = { #surrender. Weak, diplomacy-leaning and Katzenartig-culturally-aligned empires generally more likely.
-						modifier = { factor = 0.25 has_ethic = ethic_fanatic_xenophobe } #xenophobes really don't want to be forcibly culturally assimilated in a xeno society
+						modifier = { factor = 0.25 is_fanatic_xenophobe = yes } #xenophobes really don't want to be forcibly culturally assimilated in a xeno society
 						modifier = { factor = 0.5 has_ethic = ethic_xenophobe }
 						modifier = { factor = 1.5 has_ethic = ethic_xenophile }
-						modifier = { factor = 2 has_ethic = ethic_fanatic_xenophile }
+						modifier = { factor = 2 is_fanatic_xenophile = yes }
 
-						modifier = { factor = 0.25 has_ethic = ethic_fanatic_pacifist } #pacifists despise the idea of joining a rampant war machine
+						modifier = { factor = 0.25 is_fanatic_pacifist = yes } #pacifists despise the idea of joining a rampant war machine
 						modifier = { factor = 0.5 has_ethic = ethic_pacifist }
 						modifier = { factor = 1.5 has_ethic = ethic_militarist }
-						modifier = { factor = 2 has_ethic = ethic_fanatic_militarist }
+						modifier = { factor = 2 is_fanatic_militarist = yes }
 
 						modifier = { factor = 0.75 has_ethic = ethic_egalitarian } #ideologically oppose Kaiser's autocracy
-						modifier = { factor = 0.5 has_ethic = ethic_fanatic_egalitarian }
+						modifier = { factor = 0.5 is_fanatic_egalitarian = yes }
 
 						modifier = { factor = 2 relative_power = { who = event_target:flusion_primitives_country category = fleet value = pathetic } } #surrender if fighting is hopeless
 
@@ -7426,7 +7330,7 @@ country_event = { #every 8-12 years, Kaiser randomly declares war on an AI and r
 						modifier = { factor = 1.5 has_valid_civic = civic_machine_tactical_algorithms } #mercs
 						modifier = { factor = 1.5 is_capitalist = yes } #submit early for favourable Katzen market access
 						modifier = { factor = 1.25 has_valid_civic = civic_private_military_companies } #mercs
-						modifier = { factor = 0.5 is_worker_coop_empire = yes } #they know Katzens wouldn't like worker organisation
+						modifier = { factor = 0.25 is_worker_coop_empire = yes } #they know Katzens wouldn't like worker organisation
 						modifier = { factor = 0.5 owner_main_species = { has_trait = trait_humanoid_psychological_infertility } } #not suited to constant mobilisation
 						modifier = { factor = 0.5 is_overlord = yes } #don't want to swap to vassalhood (note that overlords of players cannot submit at all)
 
@@ -7514,7 +7418,7 @@ country_event = {
 	immediate = {
 		every_country = {
 			limit = { is_ai = no }
-			country_event = { id = giga_katzen.8001 }
+			country_event = { id = giga_katzen.8001 } #notification
 		}
 		set_global_flag = galcom_kaiser_crusade
 		every_war = {
@@ -7526,27 +7430,27 @@ country_event = {
 				any_war_participant = {
 					giga_is_standard_country_type = yes
 					is_galactic_community_member = yes
-					NOR = {
-						has_country_flag = allied_to_kaiser
-					}
+					NOT = { has_country_flag = allied_to_kaiser }
 					katzen_vassal = no
 				}
-				NOT = { any_war_participant = { is_galactic_community_member = no } }
-				NOT = { any_war_participant = { giga_is_standard_country_type = no } }
-				NOT = { any_war_participant = { is_crisis_faction = yes } }
-				NOT = { any_war_participant = { is_player_crisis = yes } }
+				NOR = {
+					any_war_participant = { is_galactic_community_member = no }
+					any_war_participant = { giga_is_standard_country_type = no }
+					any_war_participant = { is_crisis_faction = yes }
+					any_war_participant = { is_player_crisis = yes }
+					any_war_participant = { has_origin = origin_endbringers }
+				}
 			}
 			end_war_effect = yes
 		}
 		random_country = {
 			limit = {
 				is_ai = no
-				NOT = { is_at_war_with = event_target:flusion_primitives_country }
+				is_subject = no
 				giga_is_standard_country_type = yes
 				NOR = {
 					is_at_war_with = event_target:flusion_primitives_country
 					has_country_flag = allied_to_kaiser
-					is_subject = yes
 				}
 				katzen_vassal = no
 				is_galactic_community_member = yes
@@ -7565,10 +7469,9 @@ country_event = {
 		}
 		every_country = {
 			limit = {
-				NOT = { is_country = event_target:kaiser_crusade_war_leader }
-				NOT = { is_at_war_with = event_target:flusion_primitives_country }
 				giga_is_standard_country_type = yes
 				NOR = {
+					is_country = event_target:kaiser_crusade_war_leader
 					is_at_war_with = event_target:flusion_primitives_country
 					has_country_flag = allied_to_kaiser
 				}
@@ -8343,7 +8246,11 @@ country_event = { #Katzen expansion: Every year, all nearby unclaimed systems ar
 				}
 				any_planet_within_border = { #Good candidates
 					has_modifier = terraforming_candidate
-					planet_size > 14
+					is_terraforming = no #Flusion's so-called efficient bureaucracy when it orders new terraforming mid-terraform, resetting progress
+					OR = {
+						planet_size > 14
+						solar_system = { has_star_flag = flusion_system }
+					}
 					NOR = {
 						has_carrier_flag = megastructure
 						has_carrier_flag = has_megastructure
@@ -8357,7 +8264,11 @@ country_event = { #Katzen expansion: Every year, all nearby unclaimed systems ar
 			random_planet_within_border = {
 				limit = {
 					has_modifier = terraforming_candidate
-					planet_size > 14
+					is_terraforming = no #Flusion's so-called efficient bureaucracy when it orders new terraforming mid-terraform, resetting progress
+					OR = {
+						planet_size > 14
+						solar_system = { has_star_flag = flusion_system }
+					}
 					NOR = {
 						has_carrier_flag = megastructure
 						has_carrier_flag = has_megastructure
@@ -8387,6 +8298,7 @@ country_event = { #Katzen expansion: Every year, all nearby unclaimed systems ar
 					}
 					planet_size > 14
 					is_colony = no
+					is_terraforming = no #Flusion's so-called efficient bureaucracy when it orders new terraforming mid-terraform, resetting progress
 					NOR = {
 						has_carrier_flag = megastructure
 						has_carrier_flag = has_megastructure
@@ -8406,6 +8318,7 @@ country_event = { #Katzen expansion: Every year, all nearby unclaimed systems ar
 					}
 					planet_size > 14
 					is_colony = no
+					is_terraforming = no #Flusion's so-called efficient bureaucracy when it orders new terraforming mid-terraform, resetting progress
 					NOR = {
 						has_carrier_flag = megastructure
 						has_carrier_flag = has_megastructure
@@ -14549,7 +14462,7 @@ planet_event = {
 
 			else_if = { #amenities shortage! Build theatres
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
+					has_free_slot_for_building = building_katzen_theater
 					free_amenities < 500
 				}
 				add_building = building_katzen_theater
@@ -14557,7 +14470,7 @@ planet_event = {
 
 			else_if = { #shield generator for Siegfrieds
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
+					has_free_slot_for_building = building_planetary_shield_generator
 					NOT = { has_building = building_planetary_shield_generator }
 					has_carrier_flag = katzen_world_fortress
 					check_variable = { which = years_of_kaiser_rule value > 4 }
@@ -14850,8 +14763,21 @@ planet_event = {
 
 			else_if = { #build relevant building type
 				limit = {
-					free_building_slots > 0 #TODO triggers even if buildings are wrong type for zones, blocking later elses from triggering and clogging error log
 					free_jobs < 500 #higher threshold than to make districts so that buildings actually spawn before districts cap out
+					OR = {
+						AND = {
+							has_carrier_flag = katzen_world_forge
+							has_free_slot_for_building = building_katzen_foundry
+						}
+						AND = {
+							has_carrier_flag = katzen_world_research
+							has_free_slot_for_building = building_katzen_science
+						}
+						AND = {
+							has_carrier_flag = katzen_world_fortress
+							has_free_slot_for_building = building_fortress
+						}
+					}
 				}
 				switch = {
 					trigger = has_carrier_flag

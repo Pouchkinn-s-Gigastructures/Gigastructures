@@ -268,11 +268,9 @@ decision_psychic_illuminate = {
 		}
 		solar_system.owner ={
 			is_same_value = from
+			is_nomadic = no
 			has_country_flag = giga_psychic_beacon_illumiate
-			OR = {
-				has_megastructure = psychic_beacon_3
-				has_megastructure = psychic_beacon_4
-			}
+			giga_has_active_psionic_beacon = yes
 		}
 		NOT = { has_planet_flag = paluushia_scaring_blokkats }
 	}
@@ -411,10 +409,7 @@ decision_psionic_sublimation = {
 		owner = {
 			has_adopted_psionic_tradition = yes
 			has_technology = giga_tech_psychic_beacon
-			OR = {
-				has_megastructure = psychic_beacon_3
-				has_megastructure = psychic_beacon_4
-			}
+			giga_has_active_psionic_beacon = yes
 		}
 	}
 
@@ -504,30 +499,61 @@ decision_systemcraft_crew = {
 			}
 			has_megastructure = war_system_4
 		}
+		NOR = {
+			has_modifier = resort_colony
+			has_modifier = giga_planet_systemcraft_crew_taken
+			is_planet_class = pc_cosmogenesis_world
+		}
 	}
 
 	resources = {
 		category = decisions
 		cost = {
-			energy = 25000
-			unity = 10000
+			unity = 2500
 		}
 	}
 
 	allow = {
-		count_owned_pop_amount = { count >= 4100 }
-		owner = { resource_stockpile_compare = { resource = energy value >= 1000 } }
+		custom_tooltip = {
+			fail_text = decision_systemcraft_crew_fail_tooltip
+			count_owned_pop_amount = {
+				limit = { giga_systemcraft_crew_eligible = yes }
+				count >= 4100
+			}
+		}
 	}
 
 	effect = {
-		owner = {
-			set_country_flag = systemcraft_crew_required
-			country_event = { id = giga_dialog.2808 }
-		}
-		while = {
-			count = 40
-			random_owned_pop_group = {
-				kill_single_pop = yes
+		custom_tooltip = decision_systemcraft_crew_effects
+		add_modifier = { modifier = giga_planet_systemcraft_crew_taken days = 1800 }
+		hidden_effect = {
+			set_variable = { which = giga_crew_to_kill value = 4000 }
+			while = {
+				count = giga_crew_to_kill
+				limit = { check_variable = { which = giga_crew_to_kill value > 0 } }
+				ordered_owned_pop_group = {
+					limit = {
+						pop_group_size > 0
+						giga_systemcraft_crew_eligible = yes
+					}
+					position = 0
+					order_by = value:giga_systemcraft_crew_order
+					if = {
+						limit = { pop_group_size > prev.giga_crew_to_kill }
+						kill_pop_group = { pop_group = this amount = prev.giga_crew_to_kill }
+						prev = { set_variable = { which = giga_crew_to_kill value = 0 } }
+					}
+					else = {
+						export_trigger_value_to_variable = { trigger = pop_group_size variable = giga_crew_taken }
+						kill_pop_group = { pop_group = this percentage = 1 }
+						prev = { subtract_variable = { which = giga_crew_to_kill value = prev.giga_crew_taken } }
+					}
+				}
+			}
+			clear_variable = giga_crew_to_kill
+			owner = {
+				set_country_flag = systemcraft_crew_required
+				country_event = { id = giga_dialog.2808 }
 			}
 		}
 	}
@@ -597,8 +623,7 @@ decision_recover_bm_in_cache = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		is_planet_class = pc_bulk_matter_cache
 	}
 
@@ -639,9 +664,26 @@ decision_harvest_matter_for_planetary_printing = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		can_dismantle_planet_for_bm = yes
+	}
+
+	allow = { #some specific restrictions here instead of can_dismantle_planet_for_bm so players can see why
+		custom_tooltip = {
+			fail_text = dismantle_planet_for_bm_corrona
+			NOT = { has_planet_flag = corrona } #magic field that disables modern tech like dismantlers
+		}
+		custom_tooltip = { #this one should probably be covered by either colonised or Shrouded restrictions but just in case
+			fail_text = dismantle_planet_for_bm_paluushia
+			NOT = { has_planet_flag = paluushia } #magic field that enforces bunny plot armour
+		}
+		custom_tooltip = {
+			fail_text = dismantle_planet_for_bm_compound
+			NAND = {
+				is_planet_class = pc_ehof_planet #it's not normal matter
+				NOT = { has_global_flag = compound_destroyed } #thye're fixable after this so for QoL let players expedite things here
+			}
+		}
 	}
 
 	prerequisites = { tech_ring_world }
@@ -682,8 +724,7 @@ decision_harvest_matter_for_planetary_printing_system = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		is_star = yes
 		solar_system = {
 			NOT = { has_star_flag = dismantling_whole_system }
@@ -725,14 +766,15 @@ decision_dump_matter_on_planet = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		OR = {
-			is_planet_class = pc_barren
-			is_planet_class = pc_toxic
-			is_planet_class = pc_molten
-			is_planet_class = pc_barren_cold
-			is_planet_class = pc_frozen
+			giga_is_molten = yes
+			giga_is_barren_cn = yes
+			giga_is_frozen = yes
+			giga_is_lifeless = yes
+			is_planet_class = pc_core_mined
+			is_planet_class = pc_strip_mined
+			giga_is_toxic = yes
 		}
 		NOT = { has_global_flag = giga_planet_bulking_disabled }
 	}
@@ -790,14 +832,15 @@ decision_dump_matter_on_planet_5 = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		OR = {
-			is_planet_class = pc_barren
-			is_planet_class = pc_toxic
-			is_planet_class = pc_molten
-			is_planet_class = pc_barren_cold
-			is_planet_class = pc_frozen
+			giga_is_molten = yes
+			giga_is_barren_cn = yes
+			giga_is_frozen = yes
+			giga_is_lifeless = yes
+			is_planet_class = pc_core_mined
+			is_planet_class = pc_strip_mined
+			giga_is_toxic = yes
 		}
 		NOT = { has_global_flag = giga_planet_bulking_disabled }
 	}
@@ -854,8 +897,7 @@ decision_dump_matter_on_gas_giant = {
 	ai_weight = { weight = 0 }
 
 	potential = {
-		exists = space_owner
-		space_owner = { is_ai = no }
+		space_owner? = { is_ai = no }
 		is_planet_class = pc_gas_giant
 		NOT = { has_modifier = helioforming_candidate }
 		NOT = { has_global_flag = giga_planet_bulking_disabled }
@@ -1619,8 +1661,7 @@ decision_compound_cleanse_planet = {
 
 	potential = {
 		exists = from
-		exists = space_owner
-		space_owner = { is_same_value = from }
+		space_owner? = { is_same_value = from }
 		is_planet_class = pc_ehof_planet
 		has_global_flag = compound_destroyed
 	}
