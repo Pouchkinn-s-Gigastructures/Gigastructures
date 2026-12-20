@@ -519,11 +519,19 @@ giga_eawaf_calculate_strife = {
 	}
 
 	event_target:giga_eawaf_country = {
-		multiply_variable = {
-			#Multiply by difficulty...
-			which = giga_eawaf_total_strife
-			value = giga_eawaf_strife_difficulty
+		## Base field growth so they aren't useless when they have no colony
+		set_variable = { which = giga_eawaf_field_potency_base_growth value = 50 }
+		multiply_variable = { which = giga_eawaf_field_potency_base_growth value = giga_eawaf_field_potency_difficulty }
+		if = {
+			limit = { is_variable_set = giga_eawaf_field_potency_growth_times }
+			multiply_variable = { which = giga_eawaf_field_potency_base_growth value = giga_eawaf_field_potency_growth_times }
 		}
+		else = {
+			set_variable = { which = giga_eawaf_field_potency_growth_times value = 1 }
+			multiply_variable = { which = giga_eawaf_field_potency_base_growth value = giga_eawaf_field_potency_growth_times }
+		}
+		add_variable = { which = giga_eawaf_total_strife value = giga_eawaf_field_potency_base_growth }
+		change_variable = { which = giga_eawaf_field_potency_growth_times value = 1 }
 
 		## multiply by the amount of shroud seals they enthralled, each one give 10% total increase which can be huge (snowballing moment)
 		# -> You can slow the Siren down quite a bit but you gotta pay the price if you abuse it too much (or just too unlucky)
@@ -537,97 +545,10 @@ giga_eawaf_calculate_strife = {
 	#Debug
 	# event_target:giga_eawaf_country = {
 	# 	set_variable = { which = giga_eawaf_total_strife value = 10000000 }
+	# 	giga_eawaf_update_strife_field_size_2 = yes
 	# }
 }
 
-# giga_eawaf_update_strife_field_size = {
-# 	event_target:giga_eawaf_country = {
-# 		if = { #Reached expansion threshold, grow the field in 6 months!
-# 			limit = {
-# 				check_variable = { which = giga_eawaf_total_strife value > value:giga_eawaf_strife_field_range_next_level_cost }
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_about_to_change_size }
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_awaiting_size_change }
-# 			}
-# 			set_timed_country_flag = { flag = giga_eawaf_strife_field_about_to_change_size days = 180 } #DEBUG, CHANGE TO 180
-# 			set_timed_country_flag = { flag = giga_eawaf_strife_field_awaiting_size_change days = 270 }
-# 			every_playable_country = {
-# 				create_message = {
-# 					type = STRIFE_FIELD_ABOUT_TO_GROW
-# 					localization = STRIFE_FIELD_ABOUT_TO_GROW_DESC
-# 					days = 30
-# 				}
-# 			}
-# 		}
-# 		else_if = { #Reached expansion threshold, ready to grow!
-# 			limit = {
-# 				check_variable = { which = giga_eawaf_total_strife value > value:giga_eawaf_strife_field_range_next_level_cost }
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_about_to_change_size }
-# 				has_country_flag = giga_eawaf_strife_field_awaiting_size_change
-# 			}
-# 			remove_country_flag = giga_eawaf_strife_field_awaiting_size_change
-# 			change_variable = { which = giga_eawaf_outer_strife_field_range_level value = 1 }
-# 			#Actual 'in-game' Outer Field range
-# 			set_variable = { which = giga_eawaf_outer_strife_field_range value = value:giga_eawaf_outer_strife_field_range }
-# 			#Actual 'in-game' Inner Field range
-# 			set_variable = { which = giga_eawaf_inner_strife_field_range value = value:giga_eawaf_inner_strife_field_range }
-# 			#How much the next level is going to cost
-# 			set_variable = { which = giga_eawaf_strife_field_range_next_level_cost value = value:giga_eawaf_strife_field_range_next_level_cost }
-# 			#How much the previous level would cost
-# 			set_variable = { which = giga_eawaf_strife_field_range_prev_level_cost value = value:giga_eawaf_strife_field_range_prev_level_cost }
-# 			#giga_eawaf_update_strife_field_gfx_size = yes
-# 			every_playable_country = {
-# 				create_message = {
-# 					type = STRIFE_FIELD_GROWING
-# 					localization = STRIFE_FIELD_GROWING_DESC
-# 					days = 30
-# 				}
-# 			}
-# 		}
-# 		else_if = { #Fell to lower threshold, shrink the field in 6 months!
-# 			limit = {
-# 				check_variable = { which = giga_eawaf_total_strife value < value:giga_eawaf_strife_field_range_prev_level_cost }
-# 				check_variable = { which = giga_eawaf_outer_strife_field_range_level value > 0 } #This can't go below 1.
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_about_to_change_size }
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_awaiting_size_change }
-# 			}
-# 			set_timed_country_flag = { flag = giga_eawaf_strife_field_about_to_change_size days = 180 }
-# 			set_timed_country_flag = { flag = giga_eawaf_strife_field_awaiting_size_change days = 270 }
-# 			every_playable_country = {
-# 				create_message = {
-# 					type = STRIFE_FIELD_ABOUT_TO_SHRINK
-# 					localization = STRIFE_FIELD_ABOUT_TO_SHRINK_DESC
-# 					days = 30
-# 				}
-# 			}
-# 		}
-# 		else_if = { #Fell to lower threshold, shrink the field in 6 months!
-# 			limit = {
-# 				check_variable = { which = giga_eawaf_total_strife value < value:giga_eawaf_strife_field_range_prev_level_cost }
-# 				check_variable = { which = giga_eawaf_outer_strife_field_range_level value > 0 } #This can't go below 1.
-# 				NOT = { has_country_flag = giga_eawaf_strife_field_about_to_change_size }
-# 				has_country_flag = giga_eawaf_strife_field_awaiting_size_change
-# 			}
-# 			every_playable_country = {
-# 				create_message = {
-# 					type = STRIFE_FIELD_SHRINKING
-# 					localization = STRIFE_FIELD_SHRINKING_DESC
-# 					days = 30
-# 				}
-# 			}
-# 			remove_country_flag = giga_eawaf_strife_field_awaiting_size_change
-# 			subtract_variable = { which = giga_eawaf_outer_strife_field_range_level value = 1 }
-# 			#Actual 'in-game' Outer Field range
-# 			set_variable = { which = giga_eawaf_outer_strife_field_range value = value:giga_eawaf_outer_strife_field_range }
-# 			#Actual 'in-game' Inner Field range
-# 			set_variable = { which = giga_eawaf_inner_strife_field_range value = value:giga_eawaf_inner_strife_field_range }
-# 			#How much the next level is going to cost
-# 			set_variable = { which = giga_eawaf_strife_field_range_next_level_cost value = value:giga_eawaf_strife_field_range_next_level_cost }
-# 			#How much the previous level would cost
-# 			set_variable = { which = giga_eawaf_strife_field_range_prev_level_cost value = value:giga_eawaf_strife_field_range_prev_level_cost }
-# 			#giga_eawaf_update_strife_field_gfx_size = yes
-# 		}
-# 	}
-# }
 
 giga_eawaf_update_strife_field_size_2 = {
 	optimize_memory
@@ -1283,43 +1204,39 @@ giga_eawaf_destroy_strife_field = {
 giga_eawaf_psionic_apply_strife_field_effects = {
 	optimize_memory
 	every_system = { #We fetch the distance of every system from Faust. This has to be done regularly in case new systems are added.
-		limit = { NOT = { is_variable_set = giga_eawaf_distance_from_faust } }
-		set_variable = { which = giga_eawaf_distance_from_faust value = 0 }
-		export_trigger_value_to_variable = {
-			trigger = distance
-			parameters = {
-				source = event_target:giga_eawaf_faust_system
-				type = euclidean
+		if = {
+			limit = { NOT = { is_variable_set = giga_eawaf_distance_from_faust } }
+			set_variable = { which = giga_eawaf_distance_from_faust value = 0 }
+			export_trigger_value_to_variable = {
+				trigger = distance
+				parameters = {
+					source = event_target:giga_eawaf_faust_system
+					type = euclidean
+				}
+				variable = giga_eawaf_distance_from_faust
 			}
-			variable = giga_eawaf_distance_from_faust
+			round_variable = giga_eawaf_distance_from_faust
 		}
-		round_variable = giga_eawaf_distance_from_faust
 
 		if = { #If they are closer to Faust than the Outer Field range variable, BUT further than the Inner Field, apply Outer Field effects.
 			limit = {
+				NOT = { has_psionic_aura = giga_eawaf_outer_field_aura }
 				check_variable = { which = giga_eawaf_distance_from_faust value <= event_target:giga_eawaf_country.giga_eawaf_outer_strife_field_range }
 				check_variable = { which = giga_eawaf_distance_from_faust value > event_target:giga_eawaf_country.giga_eawaf_inner_strife_field_range }
 				NOT = { has_megastructure = anti_sirens_shield }
 			}
 			destroy_psionic_aura = yes
-			spawn_psionic_aura = {
-				type = giga_eawaf_outer_field_aura
-				owner = event_target:giga_eawaf_country
-				update_type = no
-			}
+			system_event = { id = giga_eawaf_psionic.104 days = 1 }
 		}
 
 		else_if = { #If they are closer to Faust than the Inner Field range variable, apply Inner Field effects.
 			limit = {
+				NOT = { has_psionic_aura = giga_eawaf_inner_field_aura }
 				check_variable = { which = giga_eawaf_distance_from_faust value <= event_target:giga_eawaf_country.giga_eawaf_inner_strife_field_range }
 				NOT = { has_megastructure = anti_sirens_shield }
 			}
 			destroy_psionic_aura = yes
-			spawn_psionic_aura = {
-				type = giga_eawaf_inner_field_aura
-				owner = event_target:giga_eawaf_country
-				update_type = no
-			}
+			system_event = { id = giga_eawaf_psionic.105 days = 1 }
 		}
 
 		## no need to check whether or not the system does not belong to any field here

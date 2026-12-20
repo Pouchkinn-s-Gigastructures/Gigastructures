@@ -761,20 +761,6 @@ giga_is_environmentalist = {
 	has_valid_civic = civic_environmentalist
 }
 
-
-# does this empire have a civic which swaps politicians out on capitals?
-giga_has_politician_swap = {
-	or = {
-		has_civic = civic_exalted_priesthood
-		has_civic = civic_aristocratic_elite
-		has_civic = civic_technocracy
-		has_civic = civic_merchant_guilds
-
-		# bug branch swaps
-		is_bugged_governmental = yes
-	}
-}
-
 giga_has_trade_deposit = {
 	OR = {
 		has_deposit = d_trade_value_1 #Not very clean, but trade value deposits are weird and will block minor artifact deposits.
@@ -864,13 +850,21 @@ giga_can_resettle_colony = {
 				giga_has_frameworld_origin = yes
 			}
 			nor = {
-				is_planet_class = pc_cosmogenesis_world
+				giga_is_excluded_from_frameworld_resettlement = yes
 				has_carrier_flag = giga_frameworld@owner
 			}
 		}
 		always = no
 	}
 }
+
+giga_is_excluded_from_frameworld_resettlement = {
+	or = {
+		is_planet_class = pc_cosmogenesis_world
+		has_carrier_flag = giga_excluded_frameworld_resettlement
+	}
+}
+
 
 # for just_researched_fe_tech overwrite
 giga_just_researched_fe_tech = {
@@ -1017,39 +1011,26 @@ can_dismantle_planet_for_bm = {
 	is_star = no
 	is_astral_scar = no
 	is_colony = no
-	is_artificial = no
-	giga_habitable_structure = no
-	if = {
-		limit = { exists = owner }
-		NOT = {
-			owner = { is_country_type = primitive }
-			owner = { is_country_type = frameworld_outpost_country_type }
-		}
-	}
-	NOT = {
-		solar_system = { has_star_flag = giga_forbid_planet_dismantlement }		
+	is_frameworld_outpost_planet = no #"frameworld is_colony"
+	OR = {
+		is_artificial = no
+		giga_is_habitable_gas_giant = yes #if both gas giants and uncolonised habitables are allowed... no issue here
 	}
 
 	NOR = {
-		is_planet_class = pc_shielded
-		is_planet_class = pc_ehof_planet #it's not normal matter
-		is_planet_class = pc_ehof_cplanet #lazy fix to prevent this causing issues like having a tech option for a mega with no valid spot
 		has_planet_flag = getting_harvested_for_printing
+		solar_system = { has_star_flag = giga_forbid_planet_dismantlement }
+		has_carrier_flag = has_megastructure # This is gonna make people mad but you shouldn't be taking apart a planet that's anchoring a mega
 		has_carrier_flag = megastructure
-		has_carrier_flag = has_megastructure
+		is_planet_class = pc_shielded
+		is_planet_class = pc_ehof_cplanet #lazy fix to prevent this causing issues like having a tech option for a mega with no valid spot
 		is_holy_world = yes
-		has_planet_flag = machine_world_1
-		has_planet_flag = machine_world_2
-		has_planet_flag = machine_world_3
-		has_planet_flag = machine_world_4
-		has_planet_flag = paluushia
-		has_planet_flag = corrona
-		has_carrier_flag = gigaflusion
+		has_carrier_flag = gigaflusion #magic field that... okay no this one is just naked plot armour
 		is_planet_class = pc_ai
 		is_planet_class = pc_shrouded
-		giga_is_birch_world = yes
 	}
-	NOT = { has_carrier_flag = has_megastructure } # This is gonna make people mad but you shouldn't be taking apart a planet that's anchoring a mega
+
+	#additional restrictions in decision_harvest_matter_for_planetary_printing to communicate specific blocks to players
 }
 
 giga_has_consumer_goods_civic_or_individualist = {
@@ -1203,5 +1184,13 @@ giga_systemcraft_crew_eligible = {
 		is_pop_category = specialist
 		is_pop_category = complex_drone
 		is_pop_category = ruler
+	}
+}
+
+giga_no_vanilla_mindlink_district = {
+	OR = {
+		is_planet_class = pc_birch
+		is_planet_class = pc_giga_frameworld
+		giga_no_vanilla_mindlink_district_compat = yes
 	}
 }
