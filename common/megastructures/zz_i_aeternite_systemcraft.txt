@@ -1,0 +1,240 @@
+aeternite_systemcraft_0 = {
+    entity = "construction_platform_entity"
+    construction_entity = "construction_platform_entity"
+    portrait = "GFX_megastructure_construction_background"
+    place_entity_on_planet_plane = no
+    prerequisites = { giga_tech_aeternite_systemcraft }
+
+    outliner_trigger = {
+        exists = owner
+        NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+    }
+
+    ai_weight = { factor = 0 }
+    build_time = 1800
+    resources = {
+        category = giga_gigastructures
+        cost = {
+            influence = 400
+            unity = @giga_tera_start_unity_cost
+        }
+        inline_script = {
+            script = megastructures/generic_parts/giga_mega_alloy_cost
+            alloys = 20000
+        }
+        upkeep = { energy = 50 }
+    }
+
+    potential = {
+        has_technology = giga_tech_aeternite_systemcraft
+        NOT = { has_global_flag = systemcraft_disabled }
+    }
+
+    possible = {
+        custom_tooltip = { fail_text = "requires_no_habitable_planets"		NOT = { any_system_planet = { is_colony = yes } } }
+        custom_tooltip = { fail_text = "requires_inside_border"				is_inside_border = from }
+        custom_tooltip = { fail_text = "requires_no_crisis_system"			NOT = { any_system_planet = { has_planet_flag = crisis_vital_planet } } }
+        custom_tooltip = { fail_text = "requires_big_star"									OR = { is_star_class = sc_b is_star_class = sc_a } }
+        custom_tooltip = { fail_text = "requires_no_existing_megastructure"					has_no_non_gate_megastructure = yes }
+    }
+
+    placement_rules = {
+        planet_possible = {
+            custom_tooltip = { fail_text = "requires_no_existing_megastructure"				planet_has_no_megastructure = yes }
+            custom_tooltip = { fail_text = "must_build_around_star"							is_star = yes }
+            custom_tooltip = { fail_text = "requires_no_anomaly"							has_anomaly = no }
+        }
+    }
+
+    on_build_complete = {
+        save_event_target_as = giga_system
+        if = { limit = { exists = fromfrom.planet } fromfrom.planet = { save_event_target_as = giga_planet } }
+        from = {
+            country_event = { id = giga_aeternum.4151 }	# Notification
+        }
+        fromfrom.planet = {
+            if = { limit = { exists = orbital_station } orbital_station = { dismantle = yes } }
+            set_carrier_flag = megastructure
+            if = { limit = { NOT = { has_planet_flag = shroud_storm_changed } } } set_planet_flag = shroud_storm_changed
+            giga_set_has_mega_flag = yes
+        }
+    }
+}
+
+aeternite_systemcraft_1 = {
+    entity = ""
+    construction_entity = "aeternum_systemcraft_full_entity"
+    portrait = "GFX_evt_binary_stars"
+    upgrade_from = { aeternite_systemcraft_0 }
+
+    outliner_trigger = {
+        exists = owner
+        NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+    }
+
+    build_time = 3600
+    resources = {
+        category = giga_gigastructures
+        cost = {
+            unity = @giga_tera_unity_cost
+        }
+        inline_script = {
+            script = megastructures/generic_parts/giga_mega_alloy_cost
+            alloys = 2000000
+        }
+        upkeep = {
+            energy = 4000
+            alloys = 3000
+        }
+    }
+
+    potential = { NOT = { has_global_flag = systemcraft_disabled } }
+    possible = {
+        custom_tooltip = {
+            fail_text = "requires_systemcraft_1"
+            count_ship_in_system = { limit = { is_ship_size = giga_systemcraft fleet = { is_leased = no } } count >= 1 }
+            count_ship_in_system = { limit = { is_ship_size = giga_aeternum_planetcraft fleet = { is_leased = no } } count >= 1 }
+        }
+    }
+
+    on_build_start = {
+        random_fleet_in_system = {
+            limit = {
+                any_owned_ship = { is_ship_size = giga_systemcraft }
+                is_leased = no
+                owner? = { is_same_value = root.from }
+            }
+            if = {
+                limit = { exists = leader }
+                leader = { unassign_leader = this }
+            }
+            random_owned_ship = {
+                limit = { is_ship_size = giga_systemcraft }
+                delete_ship = this
+            }
+        }
+        random_fleet_in_system = {
+            limit = {
+                any_owned_ship = { is_ship_size = giga_aeternum_planetcraft }
+                is_leased = no
+                owner? = { is_same_value = root.from }
+            }
+            if = {
+                limit = { exists = leader }
+                leader = { unassign_leader = this }
+            }
+            random_owned_ship = {
+                limit = { is_ship_size = giga_aeternum_planetcraft }
+                delete_ship = this
+            }
+        }
+    }
+
+    on_build_cancel = {
+        from = {
+            giga_system_craft = yes
+            create_fleet = {
+                name = "Aeternite Planetcraft"
+                settings = {
+                    spawn_debris = no
+                    can_change_composition = yes
+                }
+                effect = {
+                    set_owner = prev
+                    create_ship = {
+                        name = "Aeternite Planetcraft"
+                        design = Klaneetta
+                    }
+                }
+            }
+        }
+    }
+
+    on_build_complete = {
+        save_event_target_as = giga_system
+        set_star_class = sc_empty_space
+        fromfrom.planet = {
+            save_event_target_as = giga_planet
+            change_pc = pc_giga_empty_space
+            switch = {
+                trigger = has_modifier
+                default = { }
+                dyson_swarm_1_mod = { remove_modifier = dyson_swarm_1_mod }
+                dyson_swarm_2_mod = { remove_modifier = dyson_swarm_2_mod }
+                dyson_swarm_3_mod = { remove_modifier = dyson_swarm_3_mod }
+            }
+        }
+        if = { limit = { exists = fromfrom.planet } fromfrom.planet = { save_event_target_as = giga_planet } }
+        from = {
+            set_country_flag = giga_has_active_hyperweapon
+            country_event = { id = giga_aeternum.4152 }	# Notification
+            create_fleet = {
+                name = "Aeternite Systemcraft"
+                settings = {
+                    spawn_debris = no
+                    can_upgrade = no
+                    uses_naval_capacity = yes
+                    can_change_composition = no
+                    can_disband = yes
+                    is_ultra_boss = yes
+                }
+                effect = {
+                    set_owner = prev
+                    create_ship = {
+                        name = "Alicenehkä"
+                        design = "Valloittaja"
+                        prefix = no
+                        effect = {
+                            set_name = {
+                                key = "war_system_ship_name"
+                                variable_string = "[event_target:giga_planet.GetName]"
+                            }
+                            set_disable_at_health = 0.01
+                            add_modifier = { modifier = aeternum_systemcraft_playable }
+                        }
+                    }
+                }
+            }
+        }
+        last_created_fleet = { set_location = fromfrom }
+
+        ## instant surrender
+        if = {
+            limit = {
+                from = { is_at_war = yes }
+                NOT = { has_global_flag = war_in_heaven_ongoing }
+            }
+            if = {
+                limit = {
+                    any_country = {
+                        relative_power = { who = root.from category = fleet value <= equivalent }
+                        is_at_war_with = root.from
+                        is_ai = yes
+                        is_homicidal = no
+                        NOR = {
+                            has_ascension_perk = ap_become_the_crisis
+                            has_country_flag = giga_galactic_pact_leader
+                        }
+                        giga_is_standard_country_type = yes
+                    }
+                }
+                random_country = {
+                    limit = {
+                        relative_power = { who = root.from category = fleet value <= equivalent }
+                        is_at_war_with = root.from
+                        is_ai = yes
+                        is_homicidal = no
+                        NOR = {
+                            has_ascension_perk = ap_become_the_crisis
+                            has_country_flag = giga_galactic_pact_leader
+                        }
+                        giga_is_standard_country_type = yes
+                    }
+                    save_event_target_as = systemcraft_surrender_empire
+                }
+                from = { country_event = { id = giga_dialog.2809 days = 1 } }		# Country surrenders
+            }
+        }
+        remove_megastructure = fromfrom
+    }
+}
