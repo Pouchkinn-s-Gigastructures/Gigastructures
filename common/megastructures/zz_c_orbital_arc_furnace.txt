@@ -29,8 +29,6 @@ orbital_arc_furnace_1 = {
 
     construction_blocks_and_blocked_by = self_type
 
-	prerequisites = { "tech_orbital_arc_furnace" }
-
 	outliner_trigger = {
 		exists = owner
 		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
@@ -65,9 +63,59 @@ orbital_arc_furnace_1 = {
         giga_system_has_macro_test = no
     }
 
+	dismantle_cost = {
+		category = giga_kilostructures
+		cost = {
+			energy = 500
+		}
+	}
+
+	dismantle_time = 360
+
+	dismantle_potential = {
+		always = yes
+	}
+
+	dismantle_possible = {
+		can_dismantle_megastructure = {
+			TECH = tech_orbital_arc_furnace
+		}
+	}
+
+	on_dismantle_complete = {
+		fromfrom.planet = {
+			dismantle_arc_furnace_effect = yes
+			set_planet_entity = {
+                entity = pc_molten
+            }
+			giga_clear_has_mega_flag = yes
+			remove_planet_flag = has_arc_furnace
+			move_consecration_aura_to_body_effect = yes
+		}
+		from = {
+			add_resource = {
+				alloys = 500
+				mult = modifier:megastructure_dismantle_refund_mult
+			}
+			if = {
+				limit = {
+                check_variable = {
+                    which = arc_furnace_counter
+						value >= 1
+					}
+				}
+				change_variable = {
+					which = arc_furnace_counter
+					value = -1
+                }
+            }
+        }
+    }
+    
+	prerequisites = { "tech_orbital_arc_furnace" }
+
 	potential = {
-		has_machine_age_dlc = yes
-		OR = {
+        OR = {
 			check_variable = {
 				which = arc_furnace_counter
 				value < value:arc_furnace_limit
@@ -78,17 +126,7 @@ orbital_arc_furnace_1 = {
 
     possible = {
         inline_script = megastructures/system_ownership_or_waystation_check
-        custom_tooltip = {
-            fail_text = "requires_surveyed_system"
-            NOT = {
-                any_system_planet = {
-                    is_surveyed = {
-                        who = prev.from
-                        status = no
-                    }
-                }
-            }
-        }
+		inline_script = megastructures/system_surveyed_or_waystation_check
         custom_tooltip = {
             fail_text = "requires_no_dyson_sphere"
             system_has_dyson_sphere = no
@@ -142,57 +180,13 @@ orbital_arc_furnace_1 = {
 		}
 	}
 
-	dismantle_cost = {
-		category = giga_kilostructures
-		cost = {
-			energy = 500
-		}
-	}
-
-	dismantle_time = 360
-
-	dismantle_potential = {
-		always = yes
-	}
-
-	dismantle_possible = {
-		can_dismantle_megastructure = {
-			TECH = tech_orbital_arc_furnace
-		}
-	}
-
-	on_dismantle_complete = {
-		fromfrom.planet = {
-			dismantle_arc_furnace_effect = yes
-			set_planet_entity = { entity = pc_molten }
-			giga_clear_has_mega_flag = yes
-			remove_planet_flag = has_arc_furnace
-		}
-		from = {
-			add_resource = {
-				alloys = 500
-				mult = modifier:megastructure_dismantle_refund_mult
-			}
-			if = {
-				limit = {
-                check_variable = {
-                    which = arc_furnace_counter
-						value >= 1
-					}
-				}
-				change_variable = {
-					which = arc_furnace_counter
-					value = -1
-                }
-            }
-        }
-    }
-
     placement_rules = {
         planet_possible = {
             custom_tooltip = {
                 fail_text = "requires_no_anomaly"
-				NOT = { has_anomaly = yes }
+				NOT = {
+					has_anomaly = yes
+				}
             }
             is_planet_class = pc_molten
             custom_tooltip = {
@@ -204,13 +198,17 @@ orbital_arc_furnace_1 = {
             }
             if = {
                 limit = {
-					from = { is_ai = yes }
+					from = {
+						is_ai = yes
+					}
                 }
                 solar_system = {
                     count_system_planet = {
                         count >= 8
                         limit = {
-							NOT = { has_deposit_for = shipclass_research_station }
+							NOT = {
+								has_deposit_for = shipclass_research_station
+							}
                             is_star = no
                             is_astral_scar = no
                             colonizable_planet = no
@@ -221,9 +219,7 @@ orbital_arc_furnace_1 = {
         }
     }
 
-    country_modifier = {
-        custom_tooltip = orbital_arc_furnace_1_mod_tooltip
-    }
+	custom_tooltip_with_modifiers = orbital_arc_furnace_1_mod_tooltip
 
     # root = system
     # from = country
@@ -299,7 +295,10 @@ orbital_arc_furnace_1 = {
                     dismantle = yes
                 }
             }
-			set_planet_entity = { entity = invisible_turret_entity }
+			set_planet_entity = {
+				entity = invisible_turret_entity
+			}
+			move_consecration_aura_to_furnace_effect = yes
         }
         from = {
 			remove_country_flag = is_currently_building_orbital_arc_furnace
@@ -349,21 +348,6 @@ orbital_arc_furnace_2 = {
 
     construction_blocks_and_blocked_by = none
 
-	upgrade_from = {
-		orbital_arc_furnace_1
-	}
-
-	prerequisites = { "tech_orbital_arc_furnace" }
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-	
-	potential = {
-		always = yes
-	}
-
     dismantle_cost = {
 		category = giga_kilostructures
         cost = {
@@ -386,9 +370,12 @@ orbital_arc_furnace_2 = {
     on_dismantle_complete = {
         fromfrom.planet = {
             dismantle_arc_furnace_effect = yes
-            set_planet_entity = { entity = pc_molten }
+            set_planet_entity = {
+                entity = pc_molten
+            }
             giga_clear_has_mega_flag = yes
             remove_carrier_flag = has_arc_furnace
+            move_consecration_aura_to_body_effect = yes
         }
         from = {
             add_resource = {
@@ -409,10 +396,24 @@ orbital_arc_furnace_2 = {
             }
         }
     }
+    
+	upgrade_from = {
+		orbital_arc_furnace_1
+	}
 
-    country_modifier = {
-        custom_tooltip = orbital_arc_furnace_2_mod_tooltip
-    }
+	prerequisites = { "tech_orbital_arc_furnace" }
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+	
+	potential = {
+		always = yes
+	}
+
+
+	custom_tooltip_with_modifiers = orbital_arc_furnace_2_mod_tooltip
 
     on_build_start = {
         set_star_flag = arc_furnace_construction
@@ -422,8 +423,12 @@ orbital_arc_furnace_2 = {
     }
     on_build_complete = {
         remove_star_flag = arc_furnace_construction
-		from = { country_event = { id = cybernetics.1005 } }
+		from = {
+            country_event = {
+                id = cybernetics.1005
+            }
         }
+    }
 	ai_weight = { factor = value:giga_ai_base_continue }
 }
 
@@ -452,7 +457,7 @@ orbital_arc_furnace_3 = {
         }
 
         upkeep = {
-            energy = 80
+			energy = @arc_furnace_3_upkeep_energy
         }
     }
 
@@ -466,10 +471,6 @@ orbital_arc_furnace_3 = {
     }
 
     construction_blocks_and_blocked_by = none
-
-	upgrade_from = {
-		orbital_arc_furnace_2
-	}
 
     dismantle_cost = {
 		category = giga_kilostructures
@@ -493,9 +494,12 @@ orbital_arc_furnace_3 = {
     on_dismantle_complete = {
         fromfrom.planet = {
             dismantle_arc_furnace_effect = yes
-            set_planet_entity = { entity = pc_molten }
+            set_planet_entity = {
+                entity = pc_molten
+            }
             giga_clear_has_mega_flag = yes
             remove_carrier_flag = has_arc_furnace
+			move_consecration_aura_to_body_effect = yes
         }
         from = {
             add_resource = {
@@ -517,6 +521,10 @@ orbital_arc_furnace_3 = {
         }
     }
 
+	upgrade_from = {
+		orbital_arc_furnace_2
+	}
+
     prerequisites = { "tech_orbital_arc_furnace" }
 
 	outliner_trigger = {
@@ -529,9 +537,7 @@ orbital_arc_furnace_3 = {
     }
 
 
-    country_modifier = {
-        custom_tooltip = orbital_arc_furnace_3_mod_tooltip
-    }
+	custom_tooltip_with_modifiers = orbital_arc_furnace_3_mod_tooltip
 
     on_build_start = {
         set_star_flag = arc_furnace_construction
@@ -541,8 +547,12 @@ orbital_arc_furnace_3 = {
     }
     on_build_complete = {
         remove_star_flag = arc_furnace_construction
-		from = { country_event = { id = cybernetics.1010 } }
-        }
+		from = {
+			country_event = {
+				id = cybernetics.1010
+			}
+		}
+    }
 	ai_weight = { factor = value:giga_ai_base_continue }
 }
 
@@ -571,7 +581,7 @@ orbital_arc_furnace_4 = {
         }
 
         upkeep = {
-            energy = 100
+			energy = @arc_furnace_4_upkeep_energy
         }
     }
 
@@ -585,10 +595,6 @@ orbital_arc_furnace_4 = {
     }
 
     construction_blocks_and_blocked_by = none
-
-	upgrade_from = {
-		orbital_arc_furnace_3
-	}
 
     dismantle_cost = {
 		category = giga_kilostructures
@@ -636,6 +642,10 @@ orbital_arc_furnace_4 = {
         }
     }
 
+	upgrade_from = {
+		orbital_arc_furnace_3
+	}
+
     prerequisites = { "tech_orbital_arc_furnace" }
 
 	outliner_trigger = {
@@ -648,9 +658,7 @@ orbital_arc_furnace_4 = {
     }
 
 
-    country_modifier = {
-        custom_tooltip = orbital_arc_furnace_4_mod_tooltip
-    }
+	custom_tooltip_with_modifiers = orbital_arc_furnace_4_mod_tooltip
 
     on_build_start = {
         set_star_flag = arc_furnace_construction
@@ -663,7 +671,14 @@ orbital_arc_furnace_4 = {
 			set_megastructure_flag = giga_outliner_hidden_by_@owner
 		}
         remove_star_flag = arc_furnace_construction
-		from = { country_event = { id = cybernetics.1015 } }
+		from = {
+			country_event = {
+				id = cybernetics.1015
+			}
+			country_event = {
+				id = focus.535
+			}
+		}
         if = {
             limit = {
                 any_system_megastructure = {
@@ -724,7 +739,7 @@ orbital_arc_furnace_restored = {
         }
 
         upkeep = {
-            energy = 100
+			energy = @arc_furnace_4_upkeep_energy
         }
     }
 
@@ -800,9 +815,7 @@ orbital_arc_furnace_restored = {
         always = yes
     }
 
-    country_modifier = {
-        custom_tooltip = orbital_arc_furnace_4_mod_tooltip
-    }
+	custom_tooltip_with_modifiers = orbital_arc_furnace_4_mod_tooltip
 
     on_build_start = {
         set_star_flag = arc_furnace_construction
@@ -815,9 +828,16 @@ orbital_arc_furnace_restored = {
 			set_megastructure_flag = giga_outliner_hidden_by_@owner
 		}
         remove_star_flag = arc_furnace_construction
-		from = { country_event = { id = cybernetics.1016 } }
+		from = {
+			country_event = {
+				id = cybernetics.1016
+			}
+		}
         fromfrom.planet = {
-			set_planet_entity = { entity = invisible_turret_entity }
+			set_planet_entity = {
+				entity = invisible_turret_entity
+			}
+			move_consecration_aura_to_furnace_effect = yes
         }
         if = {
             limit = {
