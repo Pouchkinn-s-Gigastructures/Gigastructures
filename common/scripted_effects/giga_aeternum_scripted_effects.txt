@@ -1,41 +1,21 @@
 create_birch_aeternum = {
-	if = {
-		limit = { has_global_flag = giga_core_aeternum_5 }
-		create_species = {
-			name = "Lux-Aeternite"
-			plural = "Lux-Aeternites"
-			class = aeternite
-			portrait = lux_aeternite
-			homeworld = THIS
-			traits = {
-				trait = trait_organic
-				trait = trait_bionic_implants
-				trait = trait_fertile
-				trait = trait_psionic
-			}
-			effect = {
-				save_global_event_target_as = birch_aeternites
-			}
+	optimize_memory
+	create_species = {
+		name = "Aeternite"
+		plural = "Aeternites"
+		class = HUM
+		portrait = humanoid_04
+		homeworld = THIS
+		traits = {
+			trait = trait_pc_continental_preference
+			trait = trait_organic
+			trait = trait_robust
+			trait = trait_erudite
+			trait = trait_fertile
+			trait = trait_psionic
 		}
-	}
-	else = {
-		create_species = {
-			name = "Aeternite"
-			plural = "Aeternites"
-			class = HUM
-			portrait = humanoid_04
-			homeworld = THIS
-			traits = {
-				trait = trait_pc_continental_preference
-				trait = trait_organic
-				trait = trait_robust
-				trait = trait_erudite
-				trait = trait_fertile
-				trait = trait_psionic
-			}
-			effect = {
-				save_global_event_target_as = birch_aeternites
-			}
+		effect = {
+			save_global_event_target_as = birch_aeternites
 		}
 	}
 
@@ -149,11 +129,8 @@ create_birch_aeternum = {
 				}
 			}
 			if = {
-				limit = { has_global_flag = giga_core_aeternum_5 }
-				create_ship_design = { design = "Valistus-Suojelija" }
-				add_ship_design = last_created_design
-				set_country_flag = sbtg_aeternum
-				set_name = "Lux Aeternum"
+				limit = { has_global_flag = giga_core_aeternum_6 }
+				set_name = "Ultima Aeternum"
 				change_country_flag = {
 					icon={
 						category="blocky"
@@ -164,17 +141,20 @@ create_birch_aeternum = {
 						file="hex.dds"
 					}
 					colors={
-						"yellow"
-						"yellow"
+						"light_green"
+						"green"
 						"null"
 						"null"
 					}
 				}
 			}
-			else = { #just so it doesn't have 2 designs for starbases to guarantee its always the right design chosen
-				create_ship_design = { design = "Suojelija" }
-				add_ship_design = last_created_design
-			}
+
+			## starbase design
+			create_ship_design = { design = "Suojelija" }
+			add_ship_design = last_created_design
+
+			create_ship_design = { design = "Kettera" }
+			add_ship_design = last_created_design
 
 			# difficulty adjustment modifiers
 			switch = {
@@ -182,10 +162,9 @@ create_birch_aeternum = {
 				giga_core_aeternum_1 = { add_modifier = { modifier = aeternum_nerf_1 } }
 				giga_core_aeternum_3 = { add_modifier = { modifier = aeternum_buff_3 } }
 				giga_core_aeternum_4 = { add_modifier = { modifier = aeternum_buff_4 } }
-				giga_core_aeternum_5 = { add_modifier = { modifier = aeternum_buff_5 } }
+				giga_core_aeternum_6 = { add_modifier = { modifier = aeternum_buff_6 } }
 				default = { add_modifier = { modifier = aeternum_balance } }
 			}
-
 		}
 	}
 
@@ -202,7 +181,6 @@ create_birch_aeternum = {
 	}
 
 	add_modifier = { modifier = birch_world_grand_shield }
-	add_modifier = { modifier = birch_world_decaying }
 
 	# big cap boosts so the calculations stick while adding districts relying on other districts, removed at the end
 	add_modifier = { modifier = giga_birch_restoration_fix }
@@ -336,43 +314,46 @@ create_birch_aeternum = {
 		district = district_giga_birch_physma_fortress
 	}
 
-	# blockers
-	add_deposit = d_giga_aiondia_blocker_structure
-	add_deposit = d_giga_aiondia_blocker_orykta
-	add_deposit = d_giga_aiondia_blocker_ktisma
-	add_deposit = d_giga_aiondia_blocker_physma
-
-	# armies and acot :pensive:
 	if = {
-		limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-		#add_modifier = { modifier = aeternum_birch_world }
+		limit = { NOT = { has_global_flag = giga_core_aeternum_6 } }
+		add_modifier = { modifier = birch_world_decaying }
+		# blockers
+		add_deposit = d_giga_aiondia_blocker_structure
+		add_deposit = d_giga_aiondia_blocker_orykta
+		add_deposit = d_giga_aiondia_blocker_ktisma
+		add_deposit = d_giga_aiondia_blocker_physma
+	}
+
+	# armies :pensive:
+	while = {
+		count = 10
+		create_army = { name = "Aeternite Guardians"	owner = last_created_country species = event_target:birch_aeternites type = "aeternite_defender"}
+	}
+
+	## Ultima Aeternum
+	if = {
+		limit = { has_global_flag = giga_core_aeternum_6 }
+		remove_modifier = aeternum_birch_world
+		add_modifier = { modifier = aeternum_birch_world_ultima }
 		while = {
 			count = 10
 			create_army = { name = "Aeternite Guardians"	owner = last_created_country species = event_target:birch_aeternites type = "aeternite_defender"}
 		}
-	}
-	else = {
-		#add_modifier = { modifier = aeternum_birch_world_acot }
-		event_target:birch_aeternites = {
-			if = {
-				limit = { has_trait = trait_pc_void_birch_preference }
-				modify_species = {
-					remove_trait = trait_pc_void_birch_preference
-				}
+		## jfc tartarus FEs are too strong
+		if = {
+			limit = {
+				has_global_flag = giga_fe_planetcrafts_7
+				NOT = { has_global_flag = gigas_menu_fe_planetcrafts_celestials }
 			}
-			if = {
-				limit = { has_trait = trait_pc_birch_preference }
-				modify_species = {
-					remove_trait = trait_pc_birch_preference
+			every_country = {
+				limit = { is_fallen_empire = yes }
+				add_modifier = { modifier = aeternum_nerf_tartarus_fe }
+				every_owned_ship = {
+					limit = { is_ship_size = giga_systemcraft }
+					add_modifier = { modifier = aeternum_nerf_tartarus_fe_systemcraft }
 				}
 			}
 		}
-		change_pc = pc_void_birch #Lol
-		while = {
-			count = 40
-			create_army = { name = "Aeternite Guardians"	owner = last_created_country species = event_target:birch_aeternites type = "aeternite_defender"}
-		}
-		set_name = "Aeternal Aiondia"
 	}
 
 	# force add the zone and computer again,
@@ -401,8 +382,124 @@ create_birch_aeternum = {
 	}
 }
 
+
+######## FLEET STUFFS ###########
+# Lennokki: corvette
+# Laasti: cruiser
+# Ohittaa: battleship
+# Havittaja: titan
+# Klaneetta: planetcraft
+# systemcraft is in a different effect that's reserved for ultima aeternum only
+
+# creating commander effect
+# SPECIES is either birch_aeternites / birch_aeternites_robots
+giga_create_aeternum_admiral = {
+	optimize_memory
+	event_target:birch_aeternum = {
+		create_leader = {
+			class = commander
+			species = event_target:$SPECIES$
+			name = random
+			skill = $SKILL|6$
+		}
+	}
+}
+
+# TYPE = fleet composition key (guardian / awaken / strike / assault / small / big)
+# go check giga_aeternum_script_values if yuo need more details, balance changes go there too
+giga_spawn_aeternite_ships = {
+	optimize_memory
+	while = {
+		count = value:aeternum_$TYPE$_lennokki
+		create_ship = { name = random design = "Lennokki" prefix = no }
+	}
+	while = {
+		count = value:aeternum_$TYPE$_laasti
+		create_ship = { name = random design = "Laasti" prefix = no }
+	}
+	while = {
+		count = value:aeternum_$TYPE$_ohittaa
+		create_ship = { name = random design = "Ohittaa" prefix = no }
+	}
+	while = {
+		count = value:aeternum_$TYPE$_havittaja
+		create_ship = { name = random design = "Havittaja" prefix = no }
+	}
+	while = {
+		count = value:aeternum_$TYPE$_klaneetta
+		create_ship = { name = random design = "Klaneetta" prefix = no }
+	}
+}
+
+# generic aeternum fleet spawning
+giga_spawn_aeternite_fleet = {
+	optimize_memory
+	create_fleet = {
+		name = "$NAME$"
+		settings = {
+			spawn_debris = no
+			can_upgrade = no
+			uses_naval_capacity = no
+			[[CAN_CHANGE_COMPOSITION] can_change_composition = yes ]
+			[[!CAN_CHANGE_COMPOSITION] can_change_composition = no ]
+			[[CAN_DISBAND] can_disband = $CAN_DISBAND$ ]
+			[[CAN_LEADER_CHANGE] can_change_leader = $CAN_LEADER_CHANGE$ ]
+		}
+		effect = {
+			set_owner = event_target:birch_aeternum
+			giga_spawn_aeternite_ships = { TYPE = $TYPE$ }
+			set_formation_scale = $SCALE|2$
+			set_location = { target = prev distance = $DISTANCE|15$ angle = random }
+			assign_leader = last_created_leader
+		}
+	}
+}
+
+giga_create_aeternum_citadel = {
+	optimize_memory
+	create_starbase = {
+		size = "starbase_aet"
+		owner = event_target:birch_aeternum
+		effect = {
+			set_starbase_building = {
+				slot = 1
+				building = "target_uplink_computer"
+			}
+			while = {
+				count = $PLATFORMS|3$
+				create_aeternite_platform = yes
+			}
+			[[AIONDIA]
+			while = {
+				count = 10
+				create_aeternite_platform = yes
+			}
+			starbase = {
+				set_starbase_building = {
+					slot = 2
+					building = giga_aiondia_listening_post
+				}
+			} ]
+		}
+	}
+}
+
+create_aeternum_home_citadel = {
+	optimize_memory
+	giga_create_aeternum_citadel = {
+		PLATFORMS = 20
+		AIONDIA = yes
+	}
+}
+
+create_aeternum_citadel = {
+	optimize_memory
+	giga_create_aeternum_citadel = yes
+}
+
 create_aeternite_home_platform = {
-	create_fleet = { #home defenses
+	optimize_memory
+	create_fleet = { # home defenses
 		name = "Kodinpuolustus"
 		settings = {
 			spawn_debris = no
@@ -414,903 +511,99 @@ create_aeternite_home_platform = {
 		effect = {
 			set_owner = event_target:birch_aeternum
 			while = {
-				count = 6
+				count = value:aeternum_home_huoltaja
 				create_ship = {
 					name = "Huoltaja"
 					design = "Huoltaja"
 					upgradable = no
 				}
 			}
-			if = {
-				limit = { has_global_flag = giga_core_aeternum_3 }
-				while = {
-					count = 3
-					create_ship = {
-						name = "Huoltaja"
-						design = "Huoltaja"
-						upgradable = no
-					}
-				}
-			}
-			if = {
-				limit = { has_global_flag = giga_core_aeternum_4 }
-				while = {
-					count = 6
-					create_ship = {
-						name = "Huoltaja"
-						design = "Huoltaja"
-						upgradable = no
-					}
-				}
-			}
-			if = {
-				limit = { has_global_flag = giga_core_aeternum_5 }
-				while = {
-					count = 8
-					create_ship = {
-						name = "Valistus-Huoltaja"
-						design = "Valistus-Huoltaja"
-						upgradable = no
-					}
-				}
-			}
 			set_formation_scale = 5
 			set_fleet_flag = aeternum_home_platform
-			set_location = {
-				target = PREV
-				distance = 1
-				angle = 0
-			}
+			set_location = { target = prev distance = 1 angle = 0 }
 		}
 	}
 }
 
 create_aeternite_platform = {
-	if = {
-		limit = { has_global_flag = giga_core_aeternum_5 }
-		create_ship = {
-			name = random
-			design = "Valistus-Sietamotan"
-			graphical_culture = owner
-		}
-	}
-	else = {
-		create_ship = {
-			name = random
-			design = "Sietamotan"
-			graphical_culture = owner
-		}
+	optimize_memory
+	create_ship = {
+		name = random
+		design = "Sietamotan"
+		graphical_culture = owner
 	}
 }
 
-create_aeternum_home_citadel = {
-	create_starbase = {
-		size = "starbase_aet"
-
-		owner = event_target:birch_aeternum
-
-		# module = "gun_battery" #Given to their base
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-
-		building = "target_uplink_computer"
-
-		effect = {
-			while = {
-				count = 20
-				create_aeternite_platform = yes
-			}
-			if = {
-				limit = {
-					solar_system = { has_star_flag = giga_galactic_center }
-				}
-				while = {
-					count = 10
-					create_aeternite_platform = yes
-				}
-				starbase = {
-					set_starbase_building = {
-						slot = 2
-						building = giga_aiondia_listening_post
-					}
-				}
-			}
-		}
-	}
-}
-
-create_aeternum_citadel = {
-	create_starbase = {
-		size = "starbase_aet"
-
-		owner = event_target:birch_aeternum
-
-		# module = "gun_battery" #Given to their base
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-		# module = "gun_battery"
-
-		building = "target_uplink_computer"
-
-		effect = {
-			while = {
-				count = 3
-				create_aeternite_platform = yes
-			}
-		}
-	}
-}
 spawn_aeternite_guardian_fleet = {
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites_robots
-			name = random
-			skill = 10
-		}
+	optimize_memory
+	giga_create_aeternum_admiral = {
+		SPECIES = birch_aeternites_robots
+		SKILL = 10
 	}
-	create_fleet = {
-		name = "Puolustuslaivasto"
-		settings = {
-			spawn_debris = no
-			can_change_composition = no
-			can_disband = no
-			can_change_leader = no
-			can_upgrade = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			if = {
-				limit = {
-					NOR = {
-						has_global_flag = giga_core_aeternum_5
-						has_global_flag = giga_core_aeternum_1
-					}
-				}
-				while = {
-					count = 100
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 40
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 16
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 6
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 10
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 5
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 25
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 15
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-					if = {
-						limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-						while = {
-							count = 1
-							create_ship = {
-								name = random
-								design = "Klaneetta"
-								prefix = no
-							}
-						}
-					}
-				}
-			}
-			else_if = {
-				limit = { has_global_flag = giga_core_aeternum_1 }
-				while = {
-					count = 50
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 35
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 15
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 2
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-			}
-			else = {
-				while = {
-					count = 46
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 32
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 20
-					create_ship = {
-						name = random
-						design = "Valistus-Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 8
-					create_ship = {
-						name = random
-						design = "Valistus-Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = last_created_leader
-		}
+	giga_spawn_aeternite_fleet = {
+		NAME = "Puolustuslaivasto"
+		TYPE = guardian
+		CAN_DISBAND = no
+		CAN_LEADER_CHANGE = no
 	}
 }
 
-spawn_aeternite_guardian_awaken_fleet = { #big fleet for when they awaken
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 6
-		}
-	}
-	create_fleet = {
-		name = "Puolustuslaivasto"
-		settings = {
-			spawn_debris = no
-			can_change_composition = no
-			can_disband = no
-			can_upgrade = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			if = {
-				limit = {
-					NOR = {
-						has_global_flag = giga_core_aeternum_5
-						has_global_flag = giga_core_aeternum_1
-					}
-				}
-				while = {
-					count = 100
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 40
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 16
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 6
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 16
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 6
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 30
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 25
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-					if = {
-						limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-						while = {
-							count = 1
-							create_ship = {
-								name = random
-								design = "Klaneetta"
-								prefix = no
-							}
-						}
-					}
-				}
-			}
-			else_if = {
-				limit = { has_global_flag = giga_core_aeternum_1 }
-				while = {
-					count = 50
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 35
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 15
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 2
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 10
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 5
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 25
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 15
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-					if = {
-						limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-						while = {
-							count = 1
-							create_ship = {
-								name = random
-								design = "Klaneetta"
-								prefix = no
-							}
-						}
-					}
-				}
-			}
-
-			else = {
-				while = {
-					count = 64
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 32
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 12
-					create_ship = {
-						name = random
-						design = "Valistus-Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 4
-					create_ship = {
-						name = random
-						design = "Valistus-Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = last_created_leader
-		}
+spawn_aeternite_guardian_awaken_fleet = { # big fleet for when they awaken
+	optimize_memory
+	giga_create_aeternum_admiral = { SPECIES = birch_aeternites }
+	giga_spawn_aeternite_fleet = {
+		NAME = "Puolustuslaivasto"
+		TYPE = awaken
+		CAN_DISBAND = no
 	}
 }
 
-spawn_aeternite_strike_fleet = { #big fleet
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 6
-		}
-	}
-	create_fleet = {
-		name = "Askuryhmo"
-		settings = {
-			spawn_debris = no
-			can_change_composition = yes
-			can_disband = no
-			can_upgrade = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			if = {
-				limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-				while = {
-					count = 60
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 20
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 10
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 4
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 8
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 4
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 16
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 8
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-			}
-			else = {
-				while = {
-					count = 32
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 16
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 8
-					create_ship = {
-						name = random
-						design = "Valistus-Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 2
-					create_ship = {
-						name = random
-						design = "Valistus-Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { NOT = { has_global_flag = giga_core_aeternum_1 } }
-					while = {
-						count = 1
-						create_ship = {
-							name = random
-							design = "Klaneetta"
-							prefix = no
-						}
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = last_created_leader
-		}
+spawn_aeternite_strike_fleet = { # big fleet
+	optimize_memory
+	giga_create_aeternum_admiral = { SPECIES = birch_aeternites }
+	giga_spawn_aeternite_fleet = {
+		NAME = "Askuryhmo"
+		TYPE = strike
+		CAN_CHANGE_COMPOSITION = yes
+		CAN_DISBAND = no
 	}
 }
 
-spawn_aeternite_assault_fleet = { #fast fleet
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 6
-		}
-	}
-	create_fleet = {
-		name = "Hyakkoysjoukko"
-		settings = {
-			spawn_debris = no
-			can_change_composition = no
-			can_disband = no
-			can_upgrade = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			if = {
-				limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-				while = {
-					count = 80
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 40
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 20
-						create_ship = {
-							name = random
-							design = "Lennokki"
-							prefix = no
-						}
-					}
-					while = {
-						count = 10
-						create_ship = {
-							name = random
-							design = "Laasti"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 30
-						create_ship = {
-							name = random
-							design = "Lennokki"
-							prefix = no
-						}
-					}
-					while = {
-						count = 25
-						create_ship = {
-							name = random
-							design = "Laasti"
-							prefix = no
-						}
-					}
-				}
-			}
-			else = {
-				while = {
-					count = 32
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 12
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = last_created_leader
-		}
+spawn_aeternite_assault_fleet = { # fast fleet
+	optimize_memory
+	giga_create_aeternum_admiral = { SPECIES = birch_aeternites }
+	giga_spawn_aeternite_fleet = {
+		NAME = "Hyakkoysjoukko"
+		TYPE = assault
+		CAN_DISBAND = no
 	}
 }
 
 spawn_aeternite_troop_fleet = {
-	create_fleet = { #Spawn a simple task force of panzers
-		name = "Armeika"
-		settings = {
-			spawn_debris = no
-			can_upgrade = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			while = {
-				count = 20
-				create_army_transport = {
-					army_type = aeternite_attacker
-					species = event_target:birch_aeternites_robots
+	optimize_memory
+	random_country = {
+		limit = { NOT = { is_country_type = dormant_aeternum } }
+		create_fleet = {
+			name = "Armeika"
+			effect = {
+				set_owner = event_target:birch_aeternum
+				while = {
+					count = 20
+					create_army_transport = {
+						ship_name = "aeternite_attacker"
+						army_name = "aeternite_attacker"
+						army_type = "aeternite_attacker"
+						species = event_target:birch_aeternites_robots
+					}
 				}
-			}
-			set_location = {
-				target = PREV
-				distance = 10
-				angle = random
+				set_location = { target = prevprev distance = 10 angle = random }
 			}
 		}
 	}
 }
 
 spawn_aeternite_colossus_fleet = {
+	optimize_memory
 	create_fleet = {
 		name = "Klaneettakrakkausyksikko"
 		settings = {
@@ -1320,287 +613,61 @@ spawn_aeternite_colossus_fleet = {
 		}
 		effect = {
 			set_owner = event_target:birch_aeternum
-			if = {
-				limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-				create_ship = {
-					name = random
-					design = "Klaneettakrakkausyksikko"
-					prefix = no
-				}
+			create_ship = {
+				name = random
+				design = "Klaneettakrakkausyksikko"
+				prefix = no
 			}
-			else = {
-				create_ship = {
-					name = random
-					design = "Valistus-Klaneettakrakkausyksikko"
-					prefix = no
-				}
-			}
-			set_location = {
-				target = PREV
-				distance = 10
-				angle = random
-			}
+			set_location = { target = prev distance = 10 angle = random }
 		}
 	}
 }
 
-spawn_aeternite_small_fleet = { #warforge fleet
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 6
-			effect = {
-				save_global_event_target_as = aet_admiral
-			}
-		}
-	}
-	create_fleet = {
-		name = "Pianalaivosta"
-		settings = {
-			spawn_debris = no
-			can_upgrade = no
-			can_change_composition = no
-			uses_naval_capacity = no
-		}
-		effect = {
-			if = {
-				limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-				set_owner = event_target:birch_aeternum
-				while = {
-					count = 30
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 15
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 8
-						create_ship = {
-							name = random
-							design = "Lennokki"
-							prefix = no
-						}
-					}
-					while = {
-						count = 10
-						create_ship = {
-							name = random
-							design = "Laasti"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 12
-						create_ship = {
-							name = random
-							design = "Lennokki"
-							prefix = no
-						}
-					}
-					while = {
-						count = 16
-						create_ship = {
-							name = random
-							design = "Laasti"
-							prefix = no
-						}
-					}
-				}
-			}
-			else = {
-				while = {
-					count = 16
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 8
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = event_target:aet_admiral
-		}
+spawn_aeternite_small_fleet = { # warforge fleet
+	optimize_memory
+	giga_create_aeternum_admiral = { SPECIES = birch_aeternites }
+	giga_spawn_aeternite_fleet = {
+		NAME = "Pianalaivosta"
+		TYPE = small
 	}
 }
 
-spawn_aeternite_big_fleet = { #warforge fleet (capital ships)
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 6
-			effect = {
-				save_global_event_target_as = aet_admiral
-			}
-		}
+spawn_aeternite_big_fleet = { # warforge fleet (capital ships)
+	optimize_memory
+	giga_create_aeternum_admiral = { SPECIES = birch_aeternites }
+	giga_spawn_aeternite_fleet = {
+		NAME = "Saarilaivosta"
+		TYPE = big
 	}
-	create_fleet = {
-		name = "Saarilaivosta"
-		settings = {
-			spawn_debris = no
-			can_upgrade = no
-			can_change_composition = no
-			uses_naval_capacity = no
+}
+
+
+remove_aeternum_debuff_modifiers = {
+	optimize_memory
+	[[SCRAMBLE]
+		switch = {
+			trigger = has_modifier
+			aeternum_$SCRAMBLE$_scramble_1 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_1 }
+			aeternum_$SCRAMBLE$_scramble_2 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_2 }
+			aeternum_$SCRAMBLE$_scramble_3 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_3 }
+			aeternum_$SCRAMBLE$_scramble_4 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_4 }
+			aeternum_$SCRAMBLE$_scramble_5 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_5 }
+			aeternum_$SCRAMBLE$_scramble_6 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_6 }
+			aeternum_$SCRAMBLE$_scramble_7 = { remove_modifier = aeternum_$SCRAMBLE$_scramble_7 }
+		} ]
+	[[INFRA_BOMB]
+		switch = {
+			trigger = has_modifier
+			aeternum_infra_bomb_1 = { remove_modifier = aeternum_infra_bomb_1 }
+			aeternum_infra_bomb_2 = { remove_modifier = aeternum_infra_bomb_2 }
+			aeternum_infra_bomb_3 = { remove_modifier = aeternum_infra_bomb_3 }
+			aeternum_infra_bomb_4 = { remove_modifier = aeternum_infra_bomb_4 }
 		}
-		effect = {
-			set_owner = event_target:birch_aeternum
-			if = {
-				limit = { NOT = { has_global_flag = giga_core_aeternum_5 } }
-				while = {
-					count = 16
-					create_ship = {
-						name = random
-						design = "Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 8
-					create_ship = {
-						name = random
-						design = "Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 4
-					create_ship = {
-						name = random
-						design = "Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 2
-					create_ship = {
-						name = random
-						design = "Havittaja"
-						prefix = no
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_3 }
-					while = {
-						count = 4
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 2
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-				if = {
-					limit = { has_global_flag = giga_core_aeternum_4 }
-					while = {
-						count = 6
-						create_ship = {
-							name = random
-							design = "Ohittaa"
-							prefix = no
-						}
-					}
-					while = {
-						count = 4
-						create_ship = {
-							name = random
-							design = "Havittaja"
-							prefix = no
-						}
-					}
-				}
-			}
-			else = {
-				while = {
-					count = 12
-					create_ship = {
-						name = random
-						design = "Valistus-Lennokki"
-						prefix = no
-					}
-				}
-				while = {
-					count = 6
-					create_ship = {
-						name = random
-						design = "Valistus-Laasti"
-						prefix = no
-					}
-				}
-				while = {
-					count = 4
-					create_ship = {
-						name = random
-						design = "Valistus-Ohittaa"
-						prefix = no
-					}
-				}
-				while = {
-					count = 2
-					create_ship = {
-						name = random
-						design = "Valistus-Havittaja"
-						prefix = no
-					}
-				}
-				while = {
-					count = 1
-					create_ship = {
-						name = random
-						design = "Valistus-Klaneetta"
-						prefix = no
-					}
-				}
-			}
-			set_formation_scale = 1.5
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
-			assign_leader = event_target:aet_admiral
-		}
-	}
+	]
 }
 
 set_aeternum_comms_scramble_modifier = {
+	optimize_memory
 	if = {
 		limit = { event_target:birch_aeternum = { check_variable = { which = aeternum_comms_scramble_count value = 0 } } }
 		add_modifier = {
@@ -1652,38 +719,8 @@ set_aeternum_comms_scramble_modifier = {
 	}
 }
 
-remove_aeternum_comms_scramble_modifiers = {
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_1 }
-		remove_modifier = aeternum_comms_scramble_1
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_2 }
-		remove_modifier = aeternum_comms_scramble_2
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_3 }
-		remove_modifier = aeternum_comms_scramble_3
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_4 }
-		remove_modifier = aeternum_comms_scramble_4
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_5 }
-		remove_modifier = aeternum_comms_scramble_5
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_6 }
-		remove_modifier = aeternum_comms_scramble_6
-	}
-	if = {
-		limit = { has_modifier = aeternum_comms_scramble_7 }
-		remove_modifier = aeternum_comms_scramble_7
-	}
-}
-
 set_aeternum_speed_debuff = {
+	optimize_memory
 	if = {
 		limit = {
 			NOR = {
@@ -1752,6 +789,7 @@ set_aeternum_speed_debuff = {
 }
 
 set_aeternum_intel_scramble_modifier = {
+	optimize_memory
 	if = {
 		limit = { event_target:birch_aeternum = { check_variable = { which = aeternum_intel_scramble_count value = 0 } } }
 		add_modifier = {
@@ -1803,57 +841,8 @@ set_aeternum_intel_scramble_modifier = {
 	}
 }
 
-remove_aeternum_intel_scramble_modifiers = {
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_1 }
-		remove_modifier = aeternum_intel_scramble_1
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_2 }
-		remove_modifier = aeternum_intel_scramble_2
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_3 }
-		remove_modifier = aeternum_intel_scramble_3
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_4 }
-		remove_modifier = aeternum_intel_scramble_4
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_5 }
-		remove_modifier = aeternum_intel_scramble_5
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_6 }
-		remove_modifier = aeternum_intel_scramble_6
-	}
-	if = {
-		limit = { has_modifier = aeternum_intel_scramble_7 }
-		remove_modifier = aeternum_intel_scramble_7
-	}
-}
-
-remove_aeternum_infra_bombing_modifiers = {
-	if = {
-		limit = { has_modifier = aeternum_infra_bomb_1 }
-		remove_modifier = aeternum_infra_bomb_1
-	}
-	if = {
-		limit = { has_modifier = aeternum_infra_bomb_2 }
-		remove_modifier = aeternum_infra_bomb_2
-	}
-	if = {
-		limit = { has_modifier = aeternum_infra_bomb_3 }
-		remove_modifier = aeternum_infra_bomb_3
-	}
-	if = {
-		limit = { has_modifier = aeternum_infra_bomb_4 }
-		remove_modifier = aeternum_infra_bomb_4
-	}
-}
-
 set_aeternum_infra_bombing_modifier = {
+	optimize_memory
 	if = {
 		limit = { event_target:birch_aeternum = { check_variable = { which = aeternum_infra_bombing_count value = 0 } } }
 		add_modifier = {
@@ -1885,42 +874,35 @@ set_aeternum_infra_bombing_modifier = {
 }
 
 increase_aeternite_intel = {
+	optimize_memory
 	if = {
-		limit = {
-			has_global_flag = aeternum_vanquished
-		}
+		limit = { has_global_flag = aeternum_vanquished }
 		if = {
-			limit = {
-				check_variable = {
-					which = aeternite_intel_count
-					value < 70
-				}
+			limit = { check_variable = { which = aeternite_intel_count value < 70 } }
+			change_variable = { which = aeternite_intel_count value = 1 }
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_global_flag = giga_core_aeternum_6 } }
+		if = {
+			limit = { check_variable = { which = aeternite_intel_count value < 30 } }
+			change_variable = { which = aeternite_intel_count value = 1 }
+			if = {
+				limit = { check_variable = { which = aeternite_intel_count value = 30 } }
+				set_country_flag = giga_achievement_aet4
+				set_timed_country_flag = { flag = giga_achievement_aet4_notification days = 30 }
+				giga_achievement_sound = yes
 			}
-			change_variable = {
-				which = aeternite_intel_count
-				value = 1
-			}
+			clear_aet_intel_modifier = yes
+			apply_aet_intel_modifier = yes
 		}
 	}
 	else = {
 		if = {
-			limit = {
-				check_variable = {
-					which = aeternite_intel_count
-					value < 30
-				}
-			}
-			change_variable = {
-				which = aeternite_intel_count
-				value = 1
-			}
+			limit = { check_variable = { which = aeternite_intel_count value < 45 } }
+			change_variable = { which = aeternite_intel_count value = 1 }
 			if = {
-				limit = {
-					check_variable = {
-						which = aeternite_intel_count
-						value = 30
-					}
-				}
+				limit = { check_variable = { which = aeternite_intel_count value = 30 } }
 				set_country_flag = giga_achievement_aet4
 				set_timed_country_flag = { flag = giga_achievement_aet4_notification days = 30 }
 				giga_achievement_sound = yes
@@ -1932,6 +914,7 @@ increase_aeternite_intel = {
 }
 
 apply_aet_intel_modifier = {
+	optimize_memory
 	add_modifier = {
 		modifier = aet_intel
 		days = -1
@@ -1940,10 +923,12 @@ apply_aet_intel_modifier = {
 }
 
 clear_aet_intel_modifier = {
+	optimize_memory
 	if = { limit = { has_modifier = aet_intel } remove_modifier = aet_intel }
 }
 
 decrease_exp_attack_10 = {
+	optimize_memory
 	if = {
 		limit = {
 			check_variable = {
@@ -1959,6 +944,7 @@ decrease_exp_attack_10 = {
 }
 
 increase_exp_attack_10 = {
+	optimize_memory
 	change_variable = {
 		which = aet_exp_attack
 		value = 10
@@ -1966,6 +952,7 @@ increase_exp_attack_10 = {
 }
 
 decrease_exp_hp_10 = {
+	optimize_memory
 	if = {
 		limit = {
 			check_variable = {
@@ -1981,6 +968,7 @@ decrease_exp_hp_10 = {
 }
 
 increase_exp_hp_10 = {
+	optimize_memory
 	change_variable = {
 		which = aet_exp_hp
 		value = 10
@@ -1988,6 +976,7 @@ increase_exp_hp_10 = {
 }
 
 decrease_exp_smarts_10 = {
+	optimize_memory
 	if = {
 		limit = {
 			check_variable = {
@@ -2003,6 +992,7 @@ decrease_exp_smarts_10 = {
 }
 
 increase_exp_smarts_10 = {
+	optimize_memory
 	change_variable = {
 		which = aet_exp_smarts
 		value = 10
@@ -2010,6 +1000,7 @@ increase_exp_smarts_10 = {
 }
 
 set_random_aet_resilience_value = {
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_anomaly_resilience value = 50 } }
 		1 = { set_variable = { which = aet_anomaly_resilience value = 60 } }
@@ -2031,6 +1022,7 @@ set_random_aet_resilience_value = {
 }
 
 set_random_aet_resilience_encounter = {
+	optimize_memory
 	random_list = {
 		2 = { set_variable = { which = aet_anomaly_complexity value = 10 } }
 		2 = { set_variable = { which = aet_anomaly_resilience value = 20 } }
@@ -2051,6 +1043,7 @@ set_random_aet_resilience_encounter = {
 }
 
 set_random_aet_resilience_value_civilization = {
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_anomaly_resilience value = 20 } }
 		1 = { set_variable = { which = aet_anomaly_resilience value = 40 } }
@@ -2071,6 +1064,7 @@ set_random_aet_resilience_value_civilization = {
 }
 
 set_random_aet_complexity_value = {
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_anomaly_complexity value = 50 } }
 		1 = { set_variable = { which = aet_anomaly_complexity value = 60 } }
@@ -2092,6 +1086,7 @@ set_random_aet_complexity_value = {
 }
 
 set_random_aet_complexity_value_100_200 = { #add or subtract later for other ranges
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_anomaly_complexity value = 100 } }
 		1 = { set_variable = { which = aet_anomaly_complexity value = 110 } }
@@ -2108,6 +1103,7 @@ set_random_aet_complexity_value_100_200 = { #add or subtract later for other ran
 }
 
 calculate_aet_success_chance_practicality = {
+	optimize_memory
 	set_variable = {
 		which = aet_success_chance
 		value = aet_exp_smarts
@@ -2148,6 +1144,7 @@ calculate_aet_success_chance_practicality = {
 }
 
 calculate_aet_success_chance_strength = {
+	optimize_memory
 	set_variable = {
 		which = aet_success_chance
 		value = aet_exp_attack
@@ -2188,6 +1185,7 @@ calculate_aet_success_chance_strength = {
 }
 
 calculate_aet_success_chance_strength_2 = { #if theres two success chances
+	optimize_memory
 	set_variable = {
 		which = aet_success_chance_2
 		value = aet_exp_attack
@@ -2228,6 +1226,7 @@ calculate_aet_success_chance_strength_2 = { #if theres two success chances
 }
 
 execute_aet_expedition_anomaly = {
+	optimize_memory
 	random_list = {
 		0 = {
 			aet_give_result_good = yes
@@ -2279,6 +1278,7 @@ execute_aet_expedition_anomaly = {
 }
 
 randomize_aet_loc = {
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_loc_value value = 1 } }
 		1 = { set_variable = { which = aet_loc_value value = 2 } }
@@ -2287,6 +1287,7 @@ randomize_aet_loc = {
 }
 
 randomize_aet_loc_4 = {
+	optimize_memory
 	random_list = {
 		1 = { set_variable = { which = aet_loc_value value = 1 } }
 		1 = { set_variable = { which = aet_loc_value value = 2 } }
@@ -2296,6 +1297,7 @@ randomize_aet_loc_4 = {
 }
 
 pit_aet_strength_against_failure_resilience = {
+	optimize_memory
 	set_variable = {
 		which = aet_exp_integ_damage
 		value = aet_anomaly_resilience
@@ -2307,6 +1309,7 @@ pit_aet_strength_against_failure_resilience = {
 }
 
 aet_give_result_good = {
+	optimize_memory
 	if = {
 		limit = {
 			has_country_flag = aet_exp_ancient_ruins
@@ -2390,6 +1393,7 @@ aet_give_result_good = {
 }
 
 aet_give_result_bad = {
+	optimize_memory
 	if = {
 		limit = {
 			has_country_flag = aet_exp_ancient_ruins
@@ -2483,6 +1487,7 @@ aet_give_result_bad = {
 }
 
 clear_aet_birch_exp_modifier = {
+	optimize_memory
 	if = { limit = { has_modifier = aet_birch_world_poorly_mapped_1 } remove_modifier = aet_birch_world_poorly_mapped_1 }
 	if = { limit = { has_modifier = aet_birch_world_poorly_mapped_2 } remove_modifier = aet_birch_world_poorly_mapped_2 }
 	if = { limit = { has_modifier = aet_birch_world_poorly_mapped_3 } remove_modifier = aet_birch_world_poorly_mapped_3 }
@@ -2490,57 +1495,55 @@ clear_aet_birch_exp_modifier = {
 }
 
 clear_aet_birch_tech_modifier = {
+	optimize_memory
 	if = { limit = { has_modifier = aet_birch_world_tech_debuff_1 } remove_modifier = aet_birch_world_tech_debuff_1 }
 	if = { limit = { has_modifier = aet_birch_world_tech_debuff_2 } remove_modifier = aet_birch_world_tech_debuff_2 }
 	if = { limit = { has_modifier = aet_birch_world_tech_debuff_3 } remove_modifier = aet_birch_world_tech_debuff_3 }
 	if = { limit = { has_modifier = aet_birch_world_tech_debuff_4 } remove_modifier = aet_birch_world_tech_debuff_4 }
 }
 
-spawn_aeternite_herc_fleet = { #warforge fleet (capital ships)
-	event_target:birch_aeternum = {
-		create_leader = {
-			class = commander
-			species = event_target:birch_aeternites
-			name = random
-			skill = 10
-			effect = {
-				save_global_event_target_as = aet_admiral
-			}
-		}
-	}
+
+spawn_aeternite_systemcraft_fleet = {
+	optimize_memory
 	create_fleet = {
 		name = "Alicenehkä"
 		settings = {
 			spawn_debris = no
 			can_upgrade = no
 			uses_naval_capacity = no
+			can_change_composition = no
+			can_change_leader = no
+			can_disband = no
+			is_ultra_boss = yes
 		}
 		effect = {
 			set_owner = event_target:birch_aeternum
-			while = {
-				count = 1
-				create_ship = {
-					name = random
-					design = "Valistus-Herkuleen"
-					prefix = no
-					effect = {
-						set_name = "Alicenehkä"
-					}
+			create_ship = {
+				name = "Alicenehkä"
+				design = "Valloittaja"
+				prefix = no
+				effect = {
+					set_disable_at_health = 0.01
 				}
 			}
 			set_formation_scale = 1
-			set_location = {
-				target = PREV
-				distance = 15
-				angle = random
-			}
+			set_location = { target = prev distance = 15 angle = random }
 			set_name = "Alicenehkä"
-			assign_leader = event_target:aet_admiral
+			event_target:birch_aeternum = {
+				create_leader = {
+					class = commander
+					species = event_target:birch_aeternites
+					name = random
+					skill = 10
+				}
+			}
+			assign_leader = last_created_leader
 		}
 	}
 }
 
 dismantle_aiondia_listeningpost = {
+	optimize_memory
 	event_target:aeternum_birch_world = {
 		solar_system = {
 			set_star_flag = beacon_destroyed

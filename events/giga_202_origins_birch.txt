@@ -352,26 +352,10 @@ country_event = {
 
 			# link the core to outside
 			set_spawn_system_batch = begin
-			event_target:giga_outer_1 = {
-				random_list = {
-					1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-					1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-				}
-			}
-			event_target:giga_outer_2 = {
-				random_list = {
-					1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-					1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-				}
-			}
-			event_target:giga_outer_3 = {
-				random_list = {
-					1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-					1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-				}
-			}
+			spawn_giga_core_connecting_hyperlanes = yes
 			set_spawn_system_batch = end
 
+			#second+ country that tries to spawn with the origin gets cast out to prosperous unification
 			every_country = {
 				limit = { has_origin = origin_birch NOT = { has_country_flag = found_giga_black_hole} }
 				capital_scope.solar_system = { set_star_flag = gigas_new_planets set_star_flag = birch_reset }
@@ -381,40 +365,23 @@ country_event = {
 	}
 }
 # Perform linking
-country_event = {
-	id = giga_birch.003
-	title = "giga_birch.003.name"
-	desc = { trigger = { has_country_flag = birch_completed_hyperlane_project }			text = "giga_birch.003.desc" }
-	desc = { trigger = { NOT = { has_country_flag = birch_completed_hyperlane_project } }	text = "giga_birch.003.desc2" }
-	picture = GFX_evt_black_hole
-	show_sound = event_sensor_ping
-	is_triggered_only = yes
-	fire_only_once = yes
-	option = { name = OK }
-
-	immediate = {
-		set_spawn_system_batch = begin
-		event_target:giga_outer_1 = {
-			random_list = {
-				1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-				1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-			}
-		}
-		event_target:giga_outer_2 = {
-			random_list = {
-				1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-				1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-			}
-		}
-		event_target:giga_outer_3 = {
-			random_list = {
-				1 = { while = { count = 1 giga_generate_hyperlane = yes } }
-				1 = { while = { count = 2 giga_generate_hyperlane = yes } }
-			}
-		}
-		set_spawn_system_batch = end
-	}
-}
+# country_event = {
+# 	id = giga_birch.003
+# 	title = "giga_birch.003.name"
+# 	desc = { trigger = { has_country_flag = birch_completed_hyperlane_project }			text = "giga_birch.003.desc" }
+# 	desc = { trigger = { NOT = { has_country_flag = birch_completed_hyperlane_project } }	text = "giga_birch.003.desc2" }
+# 	picture = GFX_evt_black_hole
+# 	show_sound = event_sensor_ping
+# 	is_triggered_only = yes
+# 	fire_only_once = yes
+# 	option = { name = OK }
+#
+# 	immediate = {
+# 		set_spawn_system_batch = begin
+# 		spawn_giga_core_connecting_hyperlanes = yes
+# 		set_spawn_system_batch = end
+# 	}
+# }
 
 # unfortunately necessary sanity check for district variables
 # I was THIS close to getting away with zero events for the districts, but then a bug appeared
@@ -523,6 +490,12 @@ country_event = {
 		event_target:giga_birch_origin_situation_@root = {
 			set_situation_locked = yes
 		}
+		random_galaxy_planet = {
+			limit = {
+				has_carrier_flag = giga_birch_origin_planet_@root
+			}
+			save_event_target_as = birch_world
+		}
 		country_event = {
 			id = giga_birch.101
 			days = 3
@@ -535,11 +508,37 @@ country_event = {
 	title = giga_birch.101
 	desc = giga_birch.101.desc
 	picture = GFX_evt_night_raid
+	location = event_target:birch_world
 
 	is_triggered_only = yes
 
 	option = {
 		name = giga_birch.101.a
+	}
+
+	option = {
+		trigger = {
+			OR = {
+				has_valid_civic = civic_machine_stalwart_network
+				is_sovereign_guardianship_empire = yes
+			}
+		}
+		name = giga_birch.101.b
+	}
+
+	option = {
+		trigger = {
+			is_capitalist = yes
+			NOT = { has_valid_civic = civic_media_conglomerate }
+		}
+		name = giga_birch.101.c
+	}
+
+	option = {
+		trigger = {
+			has_valid_civic = civic_media_conglomerate
+		}
+		name = giga_birch.101.d
 	}
 }
 
@@ -587,6 +586,16 @@ country_event = {
 
 	option = {
 		name = giga_birch.103.a
+	}
+
+	option = {
+		trigger = {
+			is_memorialist_empire = yes
+		}
+		name = giga_birch.103.b
+	}
+
+	after = {
 		event_target:giga_birch_origin_situation_@root = {
 			destroy_situation = this
 		}
@@ -633,6 +642,13 @@ country_event = {
 
 	option = {
 		name = giga_birch.105.a
+	}
+
+	option = {
+		trigger = {
+			has_valid_civic = civic_barbaric_despoilers
+		}
+		name = giga_birch.105.b
 	}
 }
 
@@ -786,9 +802,7 @@ fleet_event = {
 
 					if = {
 						limit = {
-							nor = {
-								has_technology = tech_ecological_adaptation
-							}
+							not = { has_technology = tech_ecological_adaptation }
 						}
 						hidden_effect = {
 							add_research_option = tech_ecological_adaptation
@@ -811,9 +825,7 @@ fleet_event = {
 					}
 					if = {
 						limit = {
-							nor = {
-								has_technology = tech_cryostasis_2
-							}
+							not = { has_technology = tech_cryostasis_2 }
 						}
 						hidden_effect = {
 							add_research_option = tech_cryostasis_2
@@ -875,23 +887,8 @@ fleet_event = {
 
 			# the actual rewards
 			owner = {
-				# only 50% progress for machines
-				if = {
-					limit = {
-						is_machine_empire = yes
-					}
-					hidden_effect = {
-						add_research_option = tech_habitat_1
-					}
-					add_tech_progress = {
-						tech = tech_habitat_1
-						progress = 0.5
-					}
-				}
-				else = {
-					give_technology = {
-						tech = tech_habitat_1
-					}
+				give_technology = {
+					tech = tech_habitat_1
 				}
 			}
 
@@ -1006,6 +1003,22 @@ country_event = {
 
 	option = {
 		name = giga_birch.1002.a
+	}
+
+	option = {
+		trigger = { is_xenophile = yes }
+		name = giga_birch.1002.b
+	}
+
+	option = {
+		trigger = {
+			is_scavenger = yes
+			is_xenophile = no
+		}
+		name = giga_birch.1002.c
+	}
+
+	after = {
 		hidden_effect = {
 			country_event = {
 				id = giga_birch.1003
@@ -1035,6 +1048,13 @@ country_event = {
 		custom_tooltip = giga_birch.1003.a.desc
 		hidden_effect = { event_target:situation.target = { set_carrier_flag = birch_expedition_1_factory } }
 		event_target:situation.target = { add_deposit = d_giga_birch_expedition_1_factory }
+
+		ai_chance = {
+			modifier = {
+				factor = 5
+				owner = { is_lithoid_empire = yes }
+			}
+		}
 	}
 
 	option = {
@@ -1062,7 +1082,7 @@ country_event = {
 		ai_chance = {
 			modifier = {
 				factor = 3
-				owner = { is_machine_empire = yes }
+				owner = { is_robot_empire = yes }
 			}
 		}
 	}
@@ -1081,8 +1101,15 @@ country_event = {
 
 		ai_chance = {
 			modifier = {
-				factor = 5
+				factor = 3
 				owner = { is_catalytic_empire = yes }
+			}
+		}
+
+		ai_chance = {
+			modifier = {
+				factor = 2
+				owner = { country_uses_bio_ships = yes }
 			}
 		}
 	}
@@ -1108,6 +1135,27 @@ country_event = {
 
 	option = {
 		name = giga_birch.1004.a
+	}
+
+	option = {
+		trigger = { is_memorialist_empire = yes }
+		name = giga_birch.1004.b
+	}
+
+	option = {
+		trigger = {
+			is_xenophobe = yes
+			is_fanatic_xenophobe = no
+		}
+		name = giga_birch.1004.c
+	}
+
+	option = {
+		trigger = { is_fanatic_xenophobe = yes }
+		name = giga_birch.1004.d
+	}
+
+	after = {
 		hidden_effect = {
 			event_target:situation.target = { set_carrier_flag = birch_expedition_1_complete }
 			event_target:situation = { remove_situation_flag = expedition_underway }
@@ -1251,6 +1299,16 @@ country_event = {
 
 	option = {
 		name = giga_birch.2002.a
+	}
+
+	option = {
+		trigger = {
+			is_unfriendly = yes
+		}
+		name = giga_birch.2002.b
+	}
+
+	after = {
 		hidden_effect = {
 			country_event = {
 				id = giga_birch.2003
@@ -1326,7 +1384,10 @@ country_event = {
 	}
 	option = {
 		trigger = {
-			is_homicidal = yes
+			OR = {
+				is_homicidal = yes
+				has_crisis_perk = menp_undertaker #why do you have this so early?
+			}
 		}
 		name = giga_birch.2004.c # we seek your extermination
 		custom_tooltip = giga_birch.2004.c.desc
@@ -1535,7 +1596,7 @@ country_event = {
 		ai_chance = {
 			modifier = {
 				factor = 5
-				has_corporate_government = yes
+				is_capitalist = yes
 			}
 			modifier = {
 				factor = 10
@@ -1576,11 +1637,7 @@ country_event = {
 		ai_chance = {
 			modifier = {
 				factor = 5
-				has_corporate_government = yes
-			}
-			modifier = {
-				factor = 10
-				has_civic = civic_hive_empath
+				is_capitalist = yes
 			}
 		}
 	}
@@ -1618,6 +1675,10 @@ country_event = {
 				factor = 5
 				is_xenophile = yes
 			}
+			modifier = {
+				factor = 100
+				is_open_stars_sovereignty_empire = yes
+			}
 		}
 	}
 
@@ -1628,7 +1689,10 @@ country_event = {
 			}
 		}
 		allow = {
-			is_xenophile = no
+			OR = {
+				is_xenophile = no
+				is_warmongers_empire = yes
+			}
 			is_pacifist = no
 		}
 		name = giga_birch.2006.c # you will submit, or die - conquest
@@ -1642,7 +1706,7 @@ country_event = {
 			}
 			if = {
 				limit = {
-					is_gestalt = no
+					country_uses_consumer_goods = yes
 				}
 				add_resource = {
 					consumer_goods = 1000
@@ -1656,6 +1720,16 @@ country_event = {
 				}
 				add_resource = {
 					minerals = 2000
+				}
+			}
+			else_if = {
+				limit = {
+					event_target:giga_birch_expedition_2_country = {
+						is_infernal_empire = yes
+					}
+				}
+				add_resource = {
+					alloys = 500
 				}
 			}
 			else = {
@@ -1683,7 +1757,10 @@ country_event = {
 			modifier = {
 				factor = 5
 				is_militarist = yes
-				is_egalitarian = no
+			}
+			modifier = {
+				factor = 0.5
+				is_egalitarian = yes
 			}
 			modifier = {
 				factor = 2
@@ -1692,6 +1769,10 @@ country_event = {
 			modifier = {
 				factor = 10
 				has_civic = civic_machine_assimilator
+			}
+			modifier = {
+				factor = 100
+				is_warmongers_empire = yes
 			}
 		}
 	}
@@ -1960,7 +2041,7 @@ country_event = {
 		}
 		if = {
 			limit = {
-				is_gestalt = no
+				country_uses_consumer_goods = yes
 			}
 			add_resource = {
 				consumer_goods = 1000
@@ -1974,6 +2055,16 @@ country_event = {
 			}
 			add_resource = {
 				minerals = 2000
+			}
+		}
+		else_if = {
+			limit = {
+				event_target:giga_birch_expedition_2_country = {
+					is_infernal_empire = yes
+				}
+			}
+			add_resource = {
+				alloys = 500
 			}
 		}
 		else = {
@@ -2723,6 +2814,26 @@ country_event = {
 			}
 		}
 	}
+
+	option = {
+		trigger = {
+			is_astrometeorologist_empire = yes
+		}
+		name = giga_birch.6002.b
+		hidden_effect = {
+			country_event = {
+				id = giga_birch.6003
+				days = 45
+			}
+		}
+	}
+
+	after = {
+		country_event = {
+			id = giga_birch.6003
+			days = 45
+		}
+	}
 }
 
 # expedition finds several settlements along their journey, seems this place was much more populated than our layer
@@ -2753,7 +2864,12 @@ country_event = {
 			is_homicidal = yes
 		}
 		name = giga_birch.6003.c
-
+	}
+	option = {
+		trigger = {
+			giga_is_environmentalist = yes
+		}
+		name = giga_birch.6003.d
 	}
 	after = {
 		hidden_effect = {
@@ -2781,13 +2897,32 @@ country_event = {
 			set_carrier_flag = birch_expedition_6_farm
 			add_deposit = d_giga_birch_expedition_6_farm
 		}
+
+		ai_chance = {
+			modifier = {
+				factor = 2
+				owner = { is_catalytic_empire = yes }
+			}
+			modifier = {
+				factor = 2
+				owner = { country_uses_bio_ships = yes }
+			}
+		}
 	}
+
 	option = {
 		name = giga_birch.6004.b
 		custom_tooltip = giga_birch.6004.b.desc
 		event_target:situation.target = {
 			set_carrier_flag = birch_expedition_6_generator
 			add_deposit = d_giga_birch_expedition_6_generator
+		}
+
+		ai_chance = {
+			modifier = {
+				factor = 3
+				owner = { is_robot_empire = yes }
+			}
 		}
 	}
 
@@ -2912,7 +3047,14 @@ country_event = {
 
 	option = {
 		name = giga_birch.7003.a
+	}
 
+	option = {
+		trigger = { is_guided_sapience_empire = yes }
+		name = giga_birch.7003.b
+	}
+
+	after = {
 		event_target:situation.target = {
 			add_deposit = d_giga_birch_expedition_7
 		}
