@@ -4,7 +4,6 @@ ring_world_1 = {
 	# construction_blocks_and_blocked_by = none # BLOCKING TEST
 	portrait = "GFX_megastructure_construction_background"
 	place_entity_on_planet_plane = yes
-	prerequisites = { "tech_ring_world" }
 
 	outliner_trigger = {
 		exists = owner
@@ -25,6 +24,8 @@ ring_world_1 = {
 	}
 
 	custom_tooltip_requirements = "MEGASTRUCTURE_TOOLTIP_REQUIREMENTS_RING_WORLD"
+	
+	prerequisites = { "tech_ring_world" }
 
 	potential = {
 		NOT = { has_global_flag = vanilla_ringworld_disabled }
@@ -39,10 +40,29 @@ ring_world_1 = {
 	}
 
 	possible = {
-		custom_tooltip = { fail_text = "requires_inside_border"						is_inside_border = from }
-		custom_tooltip = { fail_text = "requires_surveyed_system"					giga_system_is_surveyed = yes }
-		custom_tooltip = { fail_text = "requires_no_habitable_planets"				giga_any_hab_planets = no }
-		custom_tooltip = { fail_text = "requires_no_binary_trinary"					giga_is_bitrinary = no }
+		hidden_trigger = {
+			exists = starbase
+		}
+		custom_tooltip = {
+			fail_text = "requires_inside_border"
+			is_inside_border = from
+		}
+		custom_tooltip = {
+			fail_text = "requires_surveyed_system"
+			giga_system_is_surveyed = yes
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_habitable_planets"
+			giga_any_hab_planets = no
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_black_hole"
+			NOT = { is_star_class = sc_black_hole }
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_binary_trinary"
+			giga_is_bitrinary = no
+		}
 		custom_tooltip = {
 			fail_text = "requires_no_existing_megastructure"
 			if = {
@@ -87,8 +107,20 @@ ring_world_1 = {
 
 	placement_rules = {
 		planet_possible = {
-			custom_tooltip = { fail_text = "must_build_around_star"					is_star = yes }
-			custom_tooltip = { fail_text = "requires_no_anomaly"					has_anomaly = no }
+			custom_tooltip = {
+				fail_text = "requires_no_protostar"
+				NOT = {
+					is_planet_class = pc_protostar
+				}
+			}
+			custom_tooltip = {
+				fail_text = "must_build_around_star"
+				is_star = yes
+			}
+			custom_tooltip = {
+				fail_text = "requires_no_anomaly"
+				NOT = { has_anomaly = yes }
+			}
 			custom_tooltip = { fail_text = "requires_not_cplanet_system" solar_system = { everchanging_system = no } }
 			# custom_tooltip = { fail_text = "requires_planets_for_material"			hidden:solar_system = { any_system_planet = { NOT = { is_star = yes } } } }
 			custom_tooltip = {
@@ -150,6 +182,7 @@ ring_world_1 = {
     }
 	
 	on_build_complete = {
+		set_star_flag = ring_world_built
 		set_variable = { which = ring_segments value = 0 }
 
 		inline_script = {
@@ -174,8 +207,6 @@ ring_world_2_intermediate = {
 	entity = ""
 	construction_entity = "vanilla_full_entity"
 	portrait = "GFX_megastructure_construction_background"
-	upgrade_from = { ring_world_1 }
-	prerequisites = { "tech_ring_world" }
 	show_in_outliner = no
 
 	outliner_trigger = {
@@ -192,9 +223,23 @@ ring_world_2_intermediate = {
 		}
 	}
 
+	upgrade_from = {
+		ring_world_1
+	}
+
+	prerequisites = { "tech_ring_world" }
+
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
 
 	possible = {
+		custom_tooltip = {
+			fail_text = "requires_no_consecrated_worlds"
+			NOT = {
+				any_system_planet = {
+					has_modifier = consecrated_world
+				}
+			}
+		}
 		has_enough_bm = yes
 	}
 
@@ -230,17 +275,50 @@ ring_world_2_intermediate = {
 		remove_megastructure = fromfrom
 		generate_bulk_matter_cache = yes
 
-		spawn_megastructure = { name = "Ring Section A" type = "ring_world_2" orbit_angle = 0	orbit_distance = 45 owner = from graphical_culture = fromfrom }
-		spawn_megastructure = { name = "Ring Section B" type = "ring_world_2" orbit_angle = 90	orbit_distance = 45 owner = from graphical_culture = fromfrom }
-		spawn_megastructure = { name = "Ring Section C" type = "ring_world_2" orbit_angle = 180	orbit_distance = 45 owner = from graphical_culture = fromfrom }
-		spawn_megastructure = { name = "Ring Section D" type = "ring_world_2" orbit_angle = 270	orbit_distance = 45 owner = from graphical_culture = fromfrom }
+		spawn_megastructure = {
+			name = "Ring Section A"
+			type = "ring_world_2"
+			orbit_angle = 0
+			orbit_distance = 45
+			owner = from
+			graphical_culture = fromfrom
+		}
+		spawn_megastructure = {
+			name = "Ring Section B"
+			type = "ring_world_2"
+			orbit_angle = 90
+			orbit_distance = 45
+			owner = from
+			graphical_culture = fromfrom
+		}
+		spawn_megastructure = {
+			name = "Ring Section C"
+			type = "ring_world_2"
+			orbit_angle = 180
+			orbit_distance = 45
+			owner = from
+			graphical_culture = fromfrom
+		}
+		spawn_megastructure = {
+			name = "Ring Section D"
+			type = "ring_world_2"
+			orbit_angle = 270
+			orbit_distance = 45
+			owner = from
+			graphical_culture = fromfrom
+		}
 	}
 }
 
 ring_world_2 = {
 	entity = "vanilla_quarter_entity"
 	portrait = "GFX_megastructure_construction_background"
-	upgrade_from = { ring_world_2_intermediate }
+
+	upgrade_from = {
+		ring_world_2_intermediate
+	}
+
+	# used from script only
 	upgrade_desc = hide
 	potential = { always = no }
 	resources = { category = giga_megastructures }
@@ -256,17 +334,6 @@ ring_world_3_intermediate = {
 	entity = ""
 	construction_entity = "vanilla_quarter_construction_entity"
 	portrait = "GFX_megastructure_construction_background"
-	upgrade_from = { ring_world_2 }
-	prerequisites = { "tech_ring_world" }
-	#show_prereqs = yes # needs to be a fake entry instead for tech swaps :(
-	prereq_name = "RING_WORLD_SHOW_NAME"
-	show_in_outliner = no
-
-	outliner_trigger = {
-		exists = owner
-		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
-	}
-
 	build_time = 3600
 	resources = {
 		category = giga_megastructures
@@ -280,9 +347,28 @@ ring_world_3_intermediate = {
 		}
 	}
 
+	upgrade_from = {
+		ring_world_2
+	}
+
+	prerequisites = { "tech_ring_world" }
+	#show_prereqs = yes # needs to be a fake entry instead for tech swaps :(
+	prereq_name = "RING_WORLD_SHOW_NAME"
+	show_in_outliner = no
+
+	outliner_trigger = {
+		exists = owner
+		NOT = { has_megastructure_flag = giga_outliner_hidden_by_@owner }
+	}
+
+	
+
 	ai_weight = { factor = value:giga_ai_base_continue } # If we can build it, we will build it
 	on_build_complete = {
-		from = { set_country_flag = has_built_or_repaired_megastructure }
+		from = {
+			set_country_flag = has_built_or_repaired_megastructure
+			set_country_flag = has_ring_world
+		}
 
 		change_variable = { which = ring_segments value = 1 }
 		if = {
@@ -308,7 +394,10 @@ ring_world_3_intermediate = {
 					TYPE = tech
 					VANILLA_TYPE = tech
 				}
-				set_surveyed = { surveyed = yes surveyor = from }
+				set_surveyed = {
+					surveyed = yes
+					surveyor = from
+				}
 				set_all_comms_surveyed = yes
 				set_planet_flag = forbid_guillis_planet_modifiers
 				set_carrier_flag = megastructure
@@ -327,7 +416,10 @@ ring_world_3_intermediate = {
 					TYPE = seam
 					VANILLA_TYPE = seam
 				}
-				set_surveyed = { surveyed = yes surveyor = from }
+				set_surveyed = {
+					surveyed = yes
+					surveyor = From
+				}
 				set_all_comms_surveyed = yes
 				set_planet_flag = forbid_guillis_planet_modifiers
 				set_carrier_flag = megastructure
@@ -345,7 +437,10 @@ ring_world_3_intermediate = {
 					TYPE = gaia_habitable
 					VANILLA_TYPE = habitable
 				}
-				set_surveyed = { surveyed = yes surveyor = from }
+				set_surveyed = {
+					surveyed = yes
+					surveyor = from
+				}
 				set_all_comms_surveyed = yes
 				clear_blockers = yes
 				save_event_target_as = ring_section
@@ -451,7 +546,6 @@ ring_world_restored = {
 	entity = ""
 	construction_entity = "vanilla_quarter_construction_entity"
 	portrait = "GFX_megastructure_construction_background"
-	upgrade_from = { ring_world_ruined }
 	show_in_outliner = no
 
 	outliner_trigger = {
@@ -468,10 +562,17 @@ ring_world_restored = {
 		}
 	}
 
+	upgrade_from = {
+		ring_world_ruined
+	}
+
 	possible = {
 		exists = from
 		from = { has_technology = tech_mega_engineering }
-		custom_tooltip = { fail_text = "requires_surveyed_system"					giga_system_is_surveyed = yes }
+		custom_tooltip = {
+			fail_text = "requires_surveyed_system"
+			giga_system_is_surveyed = yes
+		}
 	}
 
 	ai_weight = {
@@ -512,7 +613,11 @@ ring_world_restored = {
 			}
 			fromfrom = { set_graphical_culture = mammalian_01 }
 		}
-		else = { fromfrom = { set_graphical_culture = root.from } }
+		else = {
+			fromfrom = {
+				set_graphical_culture = root.from
+			}
+		}
 	}
 
 	on_build_complete = {
